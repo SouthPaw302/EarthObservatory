@@ -1,0 +1,29 @@
+name: Step 03 numerical validation
+on:
+  push:
+    paths:
+      - 'earthobs/**'
+      - 'tests/**'
+      - 'scripts/hadcrut_pilot.py'
+      - '.github/workflows/step03-math.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Synthetic reference tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Real HadCRUT pilot
+        run: PYTHONPATH=. python3 scripts/hadcrut_pilot.py
+      - name: Retain numerical evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: step03-pilot
+          path: step03-pilot.json
+          retention-days: 7
+          if-no-files-found: warn

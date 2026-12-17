@@ -21,3 +21,12 @@ A sample must be fully received under a cap, decoded, have scientific units/cove
 
 ## Sources
 See access.tsv; primary provider links and original research. No scientific trend or attribution experiment has been executed.
+
+## Hosted receipt update
+Run 50168770207 succeeded on 2026-12-17: https://github.com/SouthPaw302/EarthObservatory/actions/runs/50168770207
+- QCU: 45,995,613 bytes, SHA256 a6c0d925c0bacd9f7b0b02c04d8e74857cdd171c5afdc9ebc0f050a907a52d41.
+- QCF: 44,232,117 bytes, SHA256 f79582aaaae1465c243b47c2ca62bb3fec58bcfe5bd192bc3173cf4a6eae82ad.
+- HadCRUT analysis: 7,046 bytes, SHA256 3a244a88d0d545826f0381d4d84ac3edb985aad45d92fd232450706361af93a3.
+- HadCRUT non-infilled: 7,056 bytes, SHA256 0c97dc1ea882c33e16db9d27eee7f8958c91f757d4160ca26674e89b10e547f2.
+- CMST Figshare metadata: four NetCDF files listed, license unspecified, binary not fetched.
+NOAA format validation covered first record only. HadCRUT 2026 may be incomplete; exclude from complete-year pilots. Russia and China scientific files, ERA5 and operational forecast samples are still pending. Step 02 is partial, not closed.
