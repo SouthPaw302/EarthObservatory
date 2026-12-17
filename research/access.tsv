@@ -1,0 +1,15 @@
+id	provider	terms	access	url
+GHCNM4	NOAA	product-specific rights review; public download	QCU/QCF listing verified	https://www.ncei.noaa.gov/pub/data/ghcn/v4/
+GFS	NOAA	open dissemination; review product terms	GRIB filter catalog	https://nomads.ncep.noaa.gov/
+ECMWF_OPEN	ECMWF	CC BY 4.0 plus terms	rolling open forecast catalog	https://www.ecmwf.int/en/forecasts/datasets/open-data
+ERA5	C3S	CC BY 4.0	CDS catalog; API terms acceptance	https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels?tab=overview
+INM_CM5_0	Russian Academy of Sciences	CC BY 4.0 since 2022-09-27	WDCC catalog	https://www.wdc-climate.de/ui/cmip6?input=CMIP6.CMIP.INM.INM-CM5-0.historical
+INM_CM5_H	Russian Academy of Sciences	CC BY 4.0 since 2022-09-27	WDCC catalog	https://www.wdc-climate.de/ui/cmip6?input=CMIP6.HighResMIP.INM.INM-CM5-H.highresSST-present
+RIHMI	Roshydromet	archive-specific terms unresolved	registration may be required	https://meteo.ru/data
+ROSHYDROMET_OPEN	Roshydromet	open portal terms only; scope check	catalog	https://eip.meteo.ru/opendata
+CMST2	Sun Yat-sen University	dataset license pending	published DOI; binary not fetched	https://doi.org/10.6084/m9.figshare.16929427.v4
+CLSAT2	Sun Yat-sen University	dataset license pending	published DOI	https://doi.org/10.6084/m9.figshare.16968334.v4
+CRA15	CMA	data terms unresolved	publication only	https://doi.org/10.1007/s13351-025-5112-3
+HADCRUT5	Met Office / UEA	OGL v3	versioned CSV and NetCDF listing	https://www.metoffice.gov.uk/hadobs/hadcrut5/data/HadCRUT.5.2.0.0/download.html
+BERKELEY	Berkeley Earth	generally CC BY-NC 4.0	catalog	https://berkeleyearth.org/data/
+ARGO	International Argo	verify exact product terms	public catalog	https://argo.ucsd.edu/data/

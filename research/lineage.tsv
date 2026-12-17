@@ -1,0 +1,12 @@
+child	parent	relationship	status
+CMST2	CLSAT2	land reconstruction	published
+CMST2	ERSSTv5	sea surface component	published
+HADCRUT5	CRUTEM5	land component	published
+HADCRUT5	HadSST4	sea surface component	published
+GHCNM4_QCF	GHCNM4_QCU	adjustment pipeline	published
+ERA5	global station and satellite observations	assimilation	shared upstream classes; exact overlap audit pending
+CRA15	global station and satellite observations	assimilation	shared upstream classes; exact overlap audit pending
+INM_CM5_0	CMIP6 historical forcings	prescribed forcing inputs	model protocol; not observational independence
+INM_CM5_H	HighResMIP protocol	shared forcing or boundary inputs	per-experiment audit pending
+WEATHERBENCH2	ERA5	benchmark reference	check model training overlap
+RIHMI	GHCNM4	potential overlapping stations	unverified; match identifiers and dates

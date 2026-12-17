@@ -9,3 +9,13 @@ Independent, reproducible planetary weather and climate research. Compare observ
 - [Study registry](research/studies.tsv)
 - [Scientific methodology](research/PROTOCOL.md)
 - [Technology reuse plan](docs/REUSE.md)
+
+## Step 02 — data access audit
+
+- [Audit findings](research/STEP02.md)
+- [Source access and terms](research/access.tsv)
+- [Provenance graph](research/lineage.tsv)
+- [Bounded retrieval script](scripts/probe_sources.py)
+- [GitHub Actions evidence](../../actions)
+
+Documentation audit complete for initial selection; actual sample qualification pending. No scientific results or live ingestion claimed.

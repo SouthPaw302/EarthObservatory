@@ -1,0 +1,25 @@
+name: Step 02 bounded source qualification
+on:
+  push:
+    paths:
+      - 'scripts/probe_sources.py'
+      - '.github/workflows/step02-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe source files
+        run: python3 scripts/probe_sources.py
+      - name: Retain receipts only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: step02-receipts
+          path: probe-receipts.json
+          retention-days: 7
+          if-no-files-found: error
