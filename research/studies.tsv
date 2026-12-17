@@ -1,0 +1,10 @@
+id	study	url	planned_replication	status
+S01	Menne et al. (2018) GHCN-M v4	https://doi.org/10.1175/JCLI-D-18-0094.1	Raw vs adjusted land trends; matched coverage	planned
+S02	Hersbach et al. (2020) ERA5	https://doi.org/10.1002/qj.3803	Reanalysis vs held-out stations and alternate reanalysis	planned
+S03	Sun et al. (2022) CMST 2.0	https://doi.org/10.5194/essd-14-1677-2022	Common baseline and Arctic coverage sensitivity	planned
+S04	Zhang et al. (2025) CRA1.5	https://doi.org/10.1007/s13351-025-5112-3	Compare pressure-level errors against common reference	planned
+S05	Hausfather et al. (2020) Past climate projections	https://doi.org/10.1029/2019GL085378	Archive original projections and score realized forcing separately	planned
+S06	Gillett et al. (2021) Human contributions to observed warming	https://doi.org/10.1038/s41558-020-00965-9	Optimal fingerprinting; natural and anthropogenic forcings	planned
+S07	WeatherBench	https://sites.research.google/gr/weatherbench/	Lead-time RMSE, ACC, ensemble CRPS and calibration	planned
+S08	Slivinski et al. (2021) 20CRv3 evaluation	https://repository.library.noaa.gov/view/noaa/31016	Historical coverage and uncertainty versus independent observations	planned
+S09	PAGES2k Consortium (2019)	https://doi.org/10.1038/s41561-019-0400-0	Proxy reconstruction and multidecadal variance sensitivity	planned

@@ -1,0 +1,16 @@
+id	region	kind	provider_url	access_status	lineage_note
+GHCNM4	US	station_observations	https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-monthly	catalog_verified_not_downloaded	unadjusted and adjusted variants; shared station archives
+ERA5	Europe	reanalysis	https://climate.copernicus.eu/climate-reanalysis	catalog_verified_not_downloaded	1940 onward; roughly five-day lag; assimilated observations
+ECMWF_OPEN	Europe	forecast	https://www.ecmwf.int/en/forecasts/datasets/open-data	catalog_verified_not_downloaded	rolling archive; record initialization and valid times
+TIGGE	International	forecast_archive	https://www.ecmwf.int/en/forecasts/datasets/tigge-global-medium-range-ensemble-forecasts-multiple-nwp-centres-2006	catalog_verified_not_downloaded	multiple centers since 2006; coverage varies
+INM_CM5_0	Russia	climate_simulation	https://www.wdc-climate.de/ui/cmip6?input=CMIP6.CMIP.INM.INM-CM5-0.historical	catalog_verified_not_downloaded	CMIP6 historical; not live weather
+INM_CM5_H	Russia	climate_simulation	https://www.wdc-climate.de/ui/cmip6?input=CMIP6.HighResMIP.INM.INM-CM5-H	catalog_verified_not_downloaded	HighResMIP; distinct experiments
+RIHMI_WDC	Russia	station_observations	https://meteo.ru/data	access_pending	registration/rights and sample retrieval unverified
+CRA40	China	reanalysis	https://data.cma.cn/en/	access_pending	shared assimilated observations; access and terms pending
+CRA15	China	reanalysis	https://doi.org/10.1007/s13351-025-5112-3	publication_verified_access_pending	model and assimilation lineage to audit
+CMST2	China	surface_reconstruction	https://doi.org/10.5194/essd-14-1677-2022	publication_verified_not_downloaded	C-LSAT plus NOAA ERSSTv5
+20CRV3	US	reanalysis	https://psl.noaa.gov/data/gridded/data.20thC_ReanV3.html	catalog_verified_not_downloaded	1806-2015; surface pressure assimilation; prescribed ocean and ice
+ARGO	International	ocean_observations	https://argo.ucsd.edu/data/data-from-gdacs/	catalog_verified_not_downloaded	float profiles; distinguish real-time and delayed-mode QC
+PAGES2K	International	proxy_reconstruction	https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=noaa-recon-26872	catalog_verified_not_downloaded	proxy-derived; not instrumental temperatures
+NSIDC	US	cryosphere	https://nsidc.org/data/data-programs/nsidc-daac/about	catalog_verified_not_downloaded	product-specific sensor and uncertainty metadata required
+WEATHERBENCH	International	benchmark	https://weatherbench2.readthedocs.io/en/latest/data-guide.html	catalog_verified_not_downloaded	ERA5 targets not independent of ERA5-trained models
