@@ -24,3 +24,13 @@ Download both HadCRUT 5.2.0.0 annual summary CSVs (max 1 MiB each), compute SHA2
 
 ## Gates
 Unit tests: spherical area, masks/coverage, explicit missing and invalid inputs, baseline invariance, linear trend, HAC, paired forecasts, zero-spread CRPS, and malformed time axes. Hosted pilot: both files decode and pass coverage and uncertainty-column checks; actual numerical results and hashes retained. No claims of step completion until workflow evidence is inspected. No real gridded forecasting or attribution qualification yet.
+
+## Verified closeout
+Run 50175209377, job 154733422103: 15/15 unit tests passed and both HadCRUT files retrieved with SHA256 matching Step 02. Excluded 2026. Conditional OLS/HAC lag 3 trends (°C/decade):
+
+| Period | Infilled | Non-infilled |
+|---|---:|---:|
+| 1901–2025 | 0.1032148 [0.0890340, 0.1173956] | 0.1004349 [0.0872565, 0.1136134] |
+| 1979–2025 | 0.2072271 [0.1768795, 0.2375746] | 0.1944660 [0.1668937, 0.2220384] |
+
+Baseline changes left slopes unchanged to numerical precision. Both products share inputs; not an independent attribution result. Bounds reflect conditional regression residual uncertainty, not total observational uncertainty. Evidence: https://github.com/SouthPaw302/EarthObservatory/actions/runs/50175209377 . Step 03 passes its bounded gate; future gridded scores, independent reconstruction and attribution require their own qualification.

@@ -25,3 +25,9 @@ Documentation audit complete for initial selection; actual sample qualification 
 [Mathematical standards](research/STEP03.md) · [Reference numerical engine](earthobs/metrics.py) · [Tests](tests/test_metrics.py) · [Real-data pilot](scripts/hadcrut_pilot.py)
 
 Step 03 implementation submitted; hosted test results pending. Step 02 bounded probe passed for four data files and one metadata record; remaining source families are not qualified.
+
+## Step 04 — reuse qualification and Netlify target
+
+[Portfolio extraction](docs/STEP04.md) · [Netlify architecture](docs/DEPLOYMENT.md) · [Integration contracts](earthobs/contracts.py)
+
+Step 03: 15/15 tests and actual HadCRUT pilot passed, run 50175209377. Step 04: original pattern adapters submitted; validation pending. No external runtime connected or deployed. Step 02 remains partially qualified.

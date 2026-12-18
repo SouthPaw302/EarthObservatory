@@ -2,8 +2,8 @@
 
 01 International literature and dataset inventory (initial screening completed)
 02 Data accessibility, licensing, provenance and independence audit
-03 Mathematical standards and validation protocols
-04 Extract and qualify existing technology
+03 Mathematical standards and validation protocols (bounded gate passed)
+04 Extract and qualify existing technology (implementation submitted)
 05 Persistent scientific archive and distributed processing
 06 Live observations and operational forecasts
 07 Historical stations, satellite records and reanalysis
@@ -19,7 +19,7 @@
 17 University study replication
 18 NeuralMesh and scoped Second Brain
 19 Security, performance and scientific qualification
-20 Web deployment and ongoing ingestion
+20 Netlify public web deployment and ongoing ingestion
 
 Do not advance past an acceptance gate by replacing unavailable inputs with synthetic observations. Synthetic fixtures must be explicitly labeled and restricted to tests.
 
