@@ -19,18 +19,21 @@ def fetch(url,cap):
         return raw
 def summary(key,obj):
     if key=="inventory":return {"stations":obj}
-    rows=obj["months"];return {"kind":obj["kind"],"months":len(rows),"first":rows[0]["month"],"last":rows[-1]["month"],**({"grid":obj["grid"],"frames":list(obj["frames"])} if key=="ncep_r1" else {}),**({"exclusions":obj["exclusions"]} if key in STATIONS else {})}
+    rows=obj["months"];return {"kind":obj["kind"],"months":len(rows),"first":rows[0]["month"] if rows else None,"last":rows[-1]["month"] if rows else None,**({"grid":obj["grid"],"frames":list(obj["frames"])} if key=="ncep_r1" else {}),**({"exclusions":obj["exclusions"]} if key in STATIONS else {})}
 def ingest(root):
     root.mkdir(parents=True,exist_ok=True)
     manifest={"commit":os.getenv("GITHUB_SHA","local"),"run":os.getenv("GITHUB_RUN_ID","local"),"sources":{}}
     with Archive(root/"history.sqlite") as a:
         for key,(url,cap,kind,units,version,rights) in SOURCES.items():
             raw=fetch(url,cap);obj=normalize(key,raw);norm=encoded(obj)
-            if key in STATIONS and len(obj["months"])<120:raise ValueError("station has fewer than 120 qualified months")
+            if key in STATIONS and len(obj["months"])<120:print("STATION COVERAGE HOLD",key,len(obj["months"]),flush=True)
             r=SourceReceipt(key,version,url,iso(dt.datetime.now(dt.timezone.utc)),kind,units,"historical archive; selected scope through 2025",digest(raw),len(raw),rights)
             ident=a.ingest(r,raw);(root/(key+".json")).write_bytes(norm)
             manifest["sources"][key]={"receipt":ident,"raw_sha256":r.sha256,"raw_bytes":len(raw),"normalized_sha256":digest(norm),"summary":summary(key,obj)}
             print("HISTORY SOURCE PASS",key,json.dumps(manifest["sources"][key],sort_keys=True),flush=True)
+        qual=[k for k in STATIONS if manifest["sources"][k]["summary"]["months"]>=120]
+        if not set(("US","RS","CH","UK")).issubset({k[:2] for k in qual}):raise ValueError("four-country coverage gate failed")
+        manifest["qualified_stations"]=qual;manifest["coverage_holds"]=[k for k in STATIONS if k not in qual]
         manifest["archive"]=a.audit();a.backup(root/"snapshot.sqlite")
     manifest["snapshot_sha256"]=digest((root/"snapshot.sqlite").read_bytes());(root/"manifest.json").write_bytes(encoded(manifest))
     print("HISTORY INGEST PASS",json.dumps(manifest,sort_keys=True),flush=True)

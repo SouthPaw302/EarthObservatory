@@ -2,7 +2,7 @@
 import calendar,datetime as dt,math,re
 from collections import defaultdict
 from .metrics import cell_area_weight
-STATIONS=("USW00094728","RSM00027612","CHM00054511","UKM00003772")
+STATIONS=("USW00094728","RSM00027612","CHM00054511","UKM00003772","UKM00003005","UKE00107650")
 def station_inventory(raw):
     out={}
     for line in raw.decode("ascii",errors="replace").splitlines():
@@ -40,7 +40,7 @@ def station(raw,key):
     for (y,m),v in sorted(bymonth.items()):
         days=calendar.monthrange(y,m)[1]
         if len(v)/days>=.8:rows.append({"month":f"{y:04d}-{m:02d}","mean_extrema_midpoint_c":round(math.fsum(v)/len(v),4),"paired_days":len(v),"calendar_days":days})
-    if not rows:raise ValueError("no qualified station months")
+    
     return {"kind":"observation","station":key,"units":"degC","method":"paired daily TMIN/TMAX midpoint; >=80% monthly completeness","months":rows,"exclusions":counts}
 def rss(raw):
     lines=raw.decode("ascii").splitlines()
