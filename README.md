@@ -2,7 +2,7 @@
 
 Independent, reproducible planetary weather and climate research. Compare observations, reanalyses, operational forecasts and climate projections without conflating them. No predetermined scientific outcome.
 
-**Status:** research foundation only; no ingestion, deployment or replication has yet been executed.
+**Status:** bounded research ingestion and reproducibility gates through Step 07 passed. Production deployment and full scientific replication remain unqualified.
 
 - [Master roadmap](docs/ROADMAP.md)
 - [Source catalog](research/sources.tsv)
@@ -46,4 +46,8 @@ Worldwide station observations and US/European 6-hour global model temperature f
 
 ## Step 07 — historical ingestion
 
-[Historical methods](docs/STEP07.md) · [Historical runner](.github/workflows/step07-history.yml). Bounded station, satellite and reanalysis qualification submitted; not a complete historical archive.
+[Historical methods](docs/STEP07.md) · [Historical runner](.github/workflows/step07-history.yml). Bounded qualification passed: 48 tests, six qualified stations across four countries, RSS and NCEP R1, independent archive replay. [Run 50214203477](https://github.com/SouthPaw302/EarthObservatory/actions/runs/50214203477). Two station candidates remain held; not a complete historical archive.
+
+## Step 08 — ocean, solar, cryosphere and paleoclimate
+
+[Methods and qualification gate](docs/STEP08.md) · [Hosted runner](.github/workflows/step08-domains.yml). Implementation submitted; awaiting real ingestion and independent replay evidence.

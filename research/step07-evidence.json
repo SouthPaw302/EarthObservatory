@@ -1,0 +1,263 @@
+{
+  "archive": {
+    "active": {
+      "CHM00054511": "aafdf87bb6a3d9e5d324c017ae13ef33431619ef34aa64732bf851bf9da6aae9",
+      "RSM00027612": "d39747453ebc9fcb94bec884129c570aec20a82410becfedb5883279e35c3934",
+      "UKE00105900": "5b5b61be4e3418c7edbb6de38cd37d1f367d6c4a7523f14e8b460c00c312ac2b",
+      "UKE00105915": "0b60878962abdf82dcfb8331c5a8e59d8e5b27ea76092a5dc34f8d4db97fe690",
+      "UKE00107650": "6a1dfd75951095de5eaaf6dae01b52434458b088b0f0593dcb4316b7d1293fe2",
+      "UKM00003772": "7456bed53b40933217a14ea6ae855d3c0c4f2d9495f7d095c042e997baafb5ba",
+      "USW00094728": "311dfc02d3cb2fddbcc93e9304708d5b2474ca0c743dcd1fc9101444551d81ef",
+      "inventory": "72febfb613a7118362d7b3d333442e96eef84744ab161378051f58a14d9b6bf4",
+      "ncep_r1": "87754b562ea0354b2bbb36ebb5770daff1f5a766a41968be18d98a317d5a958a",
+      "rss_tlt": "78ac5da8427723086280dd745f6e0a03faf62328043427cb1f53a31096fe9547"
+    },
+    "blobs": 10,
+    "receipts": 10
+  },
+  "commit": "a0b19c03d2906afbad21f6cbefe32aa34b490582",
+  "coverage_holds": [
+    "UKM00003772",
+    "UKM00003005"
+  ],
+  "metadata_holds": [
+    "UKM00003005"
+  ],
+  "qualified_stations": [
+    "USW00094728",
+    "RSM00027612",
+    "CHM00054511",
+    "UKE00107650",
+    "UKE00105915",
+    "UKE00105900"
+  ],
+  "run": "50214203477",
+  "snapshot_sha256": "21b2ef8f17b331d759a81538ca6736bb46485503943056d11abb8ebb77483874",
+  "sources": {
+    "CHM00054511": {
+      "normalized_sha256": "bce5d2a092d5882bef2cef306d9761ed5e8f371858b664b3deca859bac9796a6",
+      "raw_bytes": 961740,
+      "raw_sha256": "dafba9e60af270ef631a71dcdec203d15c3eb45467f6ff1a025530bca1a6a8b9",
+      "receipt": "aafdf87bb6a3d9e5d324c017ae13ef33431619ef34aa64732bf851bf9da6aae9",
+      "summary": {
+        "exclusions": {
+          "implausible": 0,
+          "inverted_pairs": 0,
+          "missing": 4728,
+          "quality_flagged": 0
+        },
+        "first": "1951-01",
+        "kind": "observation",
+        "last": "2012-12",
+        "months": 744
+      }
+    },
+    "RSM00027612": {
+      "normalized_sha256": "c098c60f0115bd5a52378161d6a4debdd9020407dad67c679e94bffbbd60e878",
+      "raw_bytes": 1020330,
+      "raw_sha256": "44fc234457eddb60996c005cc036706f71607ec935e50c33d7f201f49148be87",
+      "receipt": "d39747453ebc9fcb94bec884129c570aec20a82410becfedb5883279e35c3934",
+      "summary": {
+        "exclusions": {
+          "implausible": 0,
+          "inverted_pairs": 0,
+          "missing": 1127,
+          "quality_flagged": 2
+        },
+        "first": "1937-08",
+        "kind": "observation",
+        "last": "2019-06",
+        "months": 847
+      }
+    },
+    "UKE00105900": {
+      "normalized_sha256": "abf50dbf0f533998d5928ebb4a999e6b15dcb72586601f505c82c60899452713",
+      "raw_bytes": 1076760,
+      "raw_sha256": "333964fee48cebe297282b51401905c87f45500d42395e8ea2fdb2afb2ce0373",
+      "receipt": "5b5b61be4e3418c7edbb6de38cd37d1f367d6c4a7523f14e8b460c00c312ac2b",
+      "summary": {
+        "exclusions": {
+          "implausible": 0,
+          "inverted_pairs": 0,
+          "missing": 70,
+          "quality_flagged": 1553
+        },
+        "first": "1916-01",
+        "kind": "observation",
+        "last": "2025-12",
+        "months": 1311
+      }
+    },
+    "UKE00105915": {
+      "normalized_sha256": "9538d1470682dd19f8e936e236945aeec684d759c5502096699ebe83ca058d7c",
+      "raw_bytes": 540810,
+      "raw_sha256": "fb427678a794b55b10747a4b7db5b1d8c8fa6335c0b8b63bf19a18ee2af60b0b",
+      "receipt": "0b60878962abdf82dcfb8331c5a8e59d8e5b27ea76092a5dc34f8d4db97fe690",
+      "summary": {
+        "exclusions": {
+          "implausible": 0,
+          "inverted_pairs": 0,
+          "missing": 295,
+          "quality_flagged": 733
+        },
+        "first": "1960-01",
+        "kind": "observation",
+        "last": "2016-06",
+        "months": 662
+      }
+    },
+    "UKE00107650": {
+      "normalized_sha256": "a448d28937612bf17a0e77cc43460e5e9a47b77af73e142bf9e6db657b18ae0b",
+      "raw_bytes": 858330,
+      "raw_sha256": "b1e74c5789c9b964504681bf3554550de0c93b7b3ac953ac780bdd92431ac6d4",
+      "receipt": "6a1dfd75951095de5eaaf6dae01b52434458b088b0f0593dcb4316b7d1293fe2",
+      "summary": {
+        "exclusions": {
+          "implausible": 0,
+          "inverted_pairs": 0,
+          "missing": 30,
+          "quality_flagged": 793
+        },
+        "first": "1960-01",
+        "kind": "observation",
+        "last": "2025-12",
+        "months": 791
+      }
+    },
+    "UKM00003772": {
+      "normalized_sha256": "673f22586eb7b46ca182dae912f914f13cfe3c196982cd8e6946830b0a6246f2",
+      "raw_bytes": 757350,
+      "raw_sha256": "9e4da918939bf1c8cc3b5e715a5f4a719149a938f21c773a38df005bf5616414",
+      "receipt": "7456bed53b40933217a14ea6ae855d3c0c4f2d9495f7d095c042e997baafb5ba",
+      "summary": {
+        "exclusions": {
+          "implausible": 0,
+          "inverted_pairs": 0,
+          "missing": 13664,
+          "quality_flagged": 214
+        },
+        "first": "1973-05",
+        "kind": "observation",
+        "last": "2023-08",
+        "months": 57
+      }
+    },
+    "USW00094728": {
+      "normalized_sha256": "33c6368d335e868d4f1e7c07f74b6e1be56a534512a9523538f5e262005094fc",
+      "raw_bytes": 4813290,
+      "raw_sha256": "c3e596f4d91a839e233cae16cfa0e8b052ae5dfec39a2f0daeef03b0a23f61ac",
+      "receipt": "311dfc02d3cb2fddbcc93e9304708d5b2474ca0c743dcd1fc9101444551d81ef",
+      "summary": {
+        "exclusions": {
+          "implausible": 0,
+          "inverted_pairs": 0,
+          "missing": 14,
+          "quality_flagged": 68
+        },
+        "first": "1869-01",
+        "kind": "observation",
+        "last": "2025-12",
+        "months": 1883
+      }
+    },
+    "inventory": {
+      "normalized_sha256": "22aa37e27ea92a4d0d38a44f13913f8d8883840d2927537faca7c61a85836f7a",
+      "raw_bytes": 11441526,
+      "raw_sha256": "c0269123866a93632092b211a78aa8263a48ebcf8636e361b80351d1b6822056",
+      "receipt": "72febfb613a7118362d7b3d333442e96eef84744ab161378051f58a14d9b6bf4",
+      "summary": {
+        "stations": {
+          "CHM00054511": {
+            "elevation_m": 55,
+            "id": "CHM00054511",
+            "lat": 39.933,
+            "lon": 116.283,
+            "name": "BEIJING"
+          },
+          "RSM00027612": {
+            "elevation_m": 156,
+            "id": "RSM00027612",
+            "lat": 55.8331,
+            "lon": 37.6167,
+            "name": "MOSCOW"
+          },
+          "UKE00105900": {
+            "elevation_m": 128,
+            "id": "UKE00105900",
+            "lat": 51.8067,
+            "lon": 0.3581,
+            "name": "ROTHAMSTED"
+          },
+          "UKE00105915": {
+            "elevation_m": 137,
+            "id": "UKE00105915",
+            "lat": 51.5608,
+            "lon": 0.1789,
+            "name": "HAMPSTEAD"
+          },
+          "UKE00107650": {
+            "elevation_m": 25,
+            "id": "UKE00107650",
+            "lat": 51.4789,
+            "lon": 0.4489,
+            "name": "HEATHROW"
+          },
+          "UKM00003772": {
+            "elevation_m": 25.3,
+            "id": "UKM00003772",
+            "lat": 51.478,
+            "lon": -0.461,
+            "name": "HEATHROW"
+          },
+          "USW00094728": {
+            "elevation_m": 42.7,
+            "id": "USW00094728",
+            "lat": 40.7789,
+            "lon": -73.9692,
+            "name": "NY CITY CNTRL PARK"
+          }
+        }
+      }
+    },
+    "ncep_r1": {
+      "normalized_sha256": "a41e4c8c13a1c3c0999abfb2c530b5819e3d7b3c44fde59e17e23d284ff2b3c3",
+      "raw_bytes": 29583703,
+      "raw_sha256": "57ffdc5f0b57fde8abe28a838b252455307aa0c6de0846b8f3233fb44de57493",
+      "receipt": "87754b562ea0354b2bbb36ebb5770daff1f5a766a41968be18d98a317d5a958a",
+      "summary": {
+        "first": "1948-01",
+        "frames": [
+          "1980-01",
+          "2000-01",
+          "2020-01"
+        ],
+        "grid": [
+          73,
+          144
+        ],
+        "kind": "reanalysis",
+        "last": "2025-12",
+        "months": 936
+      }
+    },
+    "rss_tlt": {
+      "normalized_sha256": "ce145c03117a7f36489af178cf959da74dc2ac86ebd72677315f4f0a15b483e5",
+      "raw_bytes": 52603,
+      "raw_sha256": "dd6c064d2fc17e4ad9f7f0d4a297cb9cc4324600d8f2ad0bb0e92c71a1033529",
+      "receipt": "78ac5da8427723086280dd745f6e0a03faf62328043427cb1f53a31096fe9547",
+      "summary": {
+        "first": "1979-01",
+        "kind": "retrieval",
+        "last": "2025-12",
+        "months": 564
+      }
+    }
+  },
+  "qualification": {
+    "tests": 48,
+    "ingest_job": 154865817877,
+    "replay_job": 154866181643,
+    "artifact_id": 17189722649,
+    "archive_replay": "passed"
+  }
+}

@@ -14,3 +14,6 @@ Run 50213897348: 47 tests passed, metadata and US/Russia/China files decoded, He
 
 ## Inventory gate repair
 Run 50214083419: 48 tests passed, inventory missing at least one optional UK candidate. Require all four original IDs, explicitly retain optional metadata holds, add two named ECA candidates (Hampstead UKE00105915, Rothamsted UKE00105900) from documented GHCN station listings. Preserve geographic caveat for ECA coordinates. No threshold change or trend-based selection. Replay verifies only the exact available source set, including explicit holds.
+
+## Verified closeout
+Run 50214203477: 48/48 tests; both ingest and independent restore/replay passed. Six stations met the unchanged 120-month gate in all four countries (Central Park 1883, Moscow 847, Beijing 744, Heathrow ECA 791, Hampstead 662, Rothamsted 1311). Original Heathrow held at 57 months and optional Lerwick metadata absent. RSS 564 months 1979–2025; NCEP R1 936 months 1948–2025 (73×144; 3 frames). Ten original blobs and receipts, archived and independently replayed; see research/step07-evidence.json. ECA coordinate review remains required before plotting. Step 07 bounded gate passed.

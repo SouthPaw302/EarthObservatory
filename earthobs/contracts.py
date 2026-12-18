@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 
 _HEX=re.compile(r"[a-f0-9]{64}")
 _ID=re.compile(r"[A-Za-z0-9_-]{1,64}")
-KINDS=frozenset(("observation","retrieval","reanalysis","forecast","simulation","proxy"))
+KINDS=frozenset(("observation","retrieval","reanalysis","forecast","simulation","proxy","reconstruction"))
 OPS=frozenset(("decode","aggregate","score","render","audit"))
 
 def digest(raw):
