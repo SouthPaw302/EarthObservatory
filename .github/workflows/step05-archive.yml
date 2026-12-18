@@ -1,0 +1,74 @@
+name: Step 05 archive and distributed CPU qualification
+on:
+  push:
+    paths:
+      - 'earthobs/archive.py'
+      - 'tests/test_archive.py'
+      - 'scripts/archive_mesh.py'
+      - '.github/workflows/step05-archive.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  intake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: All reference tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Real archive and immutable snapshot
+        run: PYTHONPATH=. python3 scripts/archive_mesh.py intake --root work
+      - uses: actions/upload-artifact@v4
+        with:
+          name: step05-snapshot
+          path: |
+            work/snapshot.sqlite
+            work/manifest.json
+          retention-days: 1
+          if-no-files-found: error
+  workers:
+    needs: intake
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        source: [analysis, noninfilled]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: step05-snapshot
+          path: work
+      - name: Restore and compute on separate runner
+        run: PYTHONPATH=. python3 scripts/archive_mesh.py worker --root work --key ${{ matrix.source }} --out worker-${{ matrix.source }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: step05-worker-${{ matrix.source }}
+          path: worker-${{ matrix.source }}.json
+          retention-days: 1
+          if-no-files-found: error
+  reconcile:
+    needs: workers
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: step05-snapshot
+          path: work
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: step05-worker-*
+          path: results
+      - name: Independent restore and recomputation
+        run: PYTHONPATH=. python3 scripts/archive_mesh.py reconcile --root work --results results --out step05-evidence.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: step05-evidence
+          path: step05-evidence.json
+          retention-days: 7
+          if-no-files-found: error

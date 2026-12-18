@@ -1,10 +1,10 @@
 # Master roadmap
 
 01 International literature and dataset inventory (initial screening completed)
-02 Data accessibility, licensing, provenance and independence audit
+02 Data accessibility, licensing, provenance and independence audit (partial; remaining families deferred by owner)
 03 Mathematical standards and validation protocols (bounded gate passed)
-04 Extract and qualify existing technology (implementation submitted)
-05 Persistent scientific archive and distributed processing
+04 Extract and qualify existing technology (bounded gate passed)
+05 Persistent scientific archive and distributed processing (qualification submitted)
 06 Live observations and operational forecasts
 07 Historical stations, satellite records and reanalysis
 08 Ocean, solar, cryosphere and paleoclimate

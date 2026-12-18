@@ -30,3 +30,6 @@ Run 50168770207 succeeded on 2026-12-17: https://github.com/SouthPaw302/EarthObs
 - HadCRUT non-infilled: 7,056 bytes, SHA256 0c97dc1ea882c33e16db9d27eee7f8958c91f757d4160ca26674e89b10e547f2.
 - CMST Figshare metadata: four NetCDF files listed, license unspecified, binary not fetched.
 NOAA format validation covered first record only. HadCRUT 2026 may be incomplete; exclude from complete-year pilots. Russia and China scientific files, ERA5 and operational forecast samples are still pending. Step 02 is partial, not closed.
+
+## Owner disposition
+Outstanding scientific data-family acquisition explicitly deferred by owner at Step 05. Existing qualification evidence retained; do not mark remaining sources qualified or silently substitute them.

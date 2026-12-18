@@ -31,3 +31,9 @@ Step 03 implementation submitted; hosted test results pending. Step 02 bounded p
 [Portfolio extraction](docs/STEP04.md) · [Netlify architecture](docs/DEPLOYMENT.md) · [Integration contracts](earthobs/contracts.py)
 
 Step 03: 15/15 tests and actual HadCRUT pilot passed, run 50175209377. Step 04: original pattern adapters submitted; validation pending. No external runtime connected or deployed. Step 02 remains partially qualified.
+
+## Step 05 — archive and CPU infrastructure
+
+[Archive design and gate](docs/STEP05.md) · [Archive engine](earthobs/archive.py) · [Distributed runner](.github/workflows/step05-archive.yml)
+
+Step 04 hosted reference qualification passed 26/26 tests. Owner deferred outstanding Step 02 data access work. Step 05 submitted; hosted verification pending.
