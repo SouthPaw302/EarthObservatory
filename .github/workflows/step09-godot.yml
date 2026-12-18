@@ -1,0 +1,43 @@
+name: Step 09 Godot qualification
+on:
+  push:
+    branches: ['step09/**']
+  pull_request:
+    paths: ['godot/**', '.github/workflows/step09-godot.yml']
+permissions:
+  contents: read
+jobs:
+  godot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot
+        run: |
+          curl -fL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.4.1-stable_linux.x86_64
+          echo /tmp/godot >> "$GITHUB_PATH"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install netCDF4==1.7.2 numpy==2.2.6
+      - run: PYTHONPATH=. python scripts/globe_data.py
+      - run: python scripts/globe_terrain.py
+      - name: Import and test
+        run: |
+          Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --editor --import --quit
+          Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://test_geography.gd
+          Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --quit-after 5 | tee /tmp/godot-scene.log
+          grep -F 'SST rendered instances: 10988' /tmp/godot-scene.log
+
+          grep -E 'Terrain triangles: [1-9][0-9]+ coastline segments: [1-9][0-9]+' /tmp/godot-scene.log
+      - name: Render actual frame
+        run: |
+          timeout 90 xvfb-run -a Godot_v4.4.1-stable_linux.x86_64 --path godot --rendering-method gl_compatibility -- --capture
+          python -m pip install Pillow
+          python -c "from PIL import Image; im=Image.open('/tmp/earth.png').convert('RGB'); assert im.width>=640 and im.height>=360; assert len(im.getcolors(im.width*im.height))>100"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: earth-visual-qualification
+          path: /tmp/earth.png
