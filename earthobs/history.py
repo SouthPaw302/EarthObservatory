@@ -14,7 +14,7 @@ def station_inventory(raw):
         out[key]={"id":key,"name":line[41:71].strip(),"lat":lat,"lon":lon,"elevation_m":None if elev==-999.9 else elev}
     if set(out)!=set(STATIONS):raise ValueError("missing selected station metadata")
     return out
-def station(raw,key):
+def station(raw,key,allow_empty=False):
     daily={}; seen=set(); counts={"missing":0,"quality_flagged":0,"implausible":0,"inverted_pairs":0}
     for line in raw.decode("ascii").splitlines():
         if not line:continue
@@ -41,6 +41,7 @@ def station(raw,key):
         days=calendar.monthrange(y,m)[1]
         if len(v)/days>=.8:rows.append({"month":f"{y:04d}-{m:02d}","mean_extrema_midpoint_c":round(math.fsum(v)/len(v),4),"paired_days":len(v),"calendar_days":days})
     
+    if not rows and not allow_empty:raise ValueError("no qualified station months")
     return {"kind":"observation","station":key,"units":"degC","method":"paired daily TMIN/TMAX midpoint; >=80% monthly completeness","months":rows,"exclusions":counts}
 def rss(raw):
     lines=raw.decode("ascii").splitlines()

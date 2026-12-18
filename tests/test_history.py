@@ -22,3 +22,7 @@ class HistoryTests(unittest.TestCase):
         with self.assertRaises(ValueError):rss("\n".join(lines[:-1]).encode())
     def test_inventory_missing(self):
         with self.assertRaises(ValueError):station_inventory(b"")
+
+    def test_explicit_empty_hold(self):
+        key=STATIONS[0]
+        self.assertEqual(station(line(key,"TMAX",200).encode(),key,allow_empty=True)["months"],[])

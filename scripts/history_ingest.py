@@ -10,7 +10,7 @@ def normalize(key,raw):
     if key=="inventory":return station_inventory(raw)
     if key=="rss_tlt":return rss(raw)
     if key=="ncep_r1":return reanalysis(raw)
-    return station(raw,key)
+    return station(raw,key,allow_empty=True)
 def encoded(obj):return (json.dumps(obj,sort_keys=True,indent=2,allow_nan=False)+"\n").encode()
 def fetch(url,cap):
     with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"EarthObservatory/0.1 research","Accept-Encoding":"identity"}),timeout=90) as r:
