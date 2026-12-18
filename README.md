@@ -43,3 +43,7 @@ Step 04 hosted reference qualification passed 26/26 tests. Owner deferred outsta
 [Live data methods and gate](docs/STEP06.md) · [Ingestion runner](.github/workflows/step06-live.yml)
 
 Worldwide station observations and US/European 6-hour global model temperature fields; bounded hosted gate passed (41 tests; 4,918 recent observations; two full global model fields; independent archive replay). No scheduled public feed deployed yet.
+
+## Step 07 — historical ingestion
+
+[Historical methods](docs/STEP07.md) · [Historical runner](.github/workflows/step07-history.yml). Bounded station, satellite and reanalysis qualification submitted; not a complete historical archive.
