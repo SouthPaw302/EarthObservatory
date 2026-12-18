@@ -2,7 +2,7 @@
 import calendar,datetime as dt,math,re
 from collections import defaultdict
 from .metrics import cell_area_weight
-STATIONS=("USW00094728","RSM00027612","CHM00054511","UKM00003772","UKM00003005","UKE00107650")
+STATIONS=("USW00094728","RSM00027612","CHM00054511","UKM00003772","UKM00003005","UKE00107650","UKE00105915","UKE00105900")
 def station_inventory(raw):
     out={}
     for line in raw.decode("ascii",errors="replace").splitlines():
@@ -12,7 +12,7 @@ def station_inventory(raw):
         lat,lon,elev=map(float,(line[12:20],line[21:30],line[31:37]))
         if not all(map(math.isfinite,(lat,lon,elev))) or not (-90<=lat<=90 and -180<=lon<=180):raise ValueError("bad station coordinates")
         out[key]={"id":key,"name":line[41:71].strip(),"lat":lat,"lon":lon,"elevation_m":None if elev==-999.9 else elev}
-    if set(out)!=set(STATIONS):raise ValueError("missing selected station metadata")
+    if not set(STATIONS[:4]).issubset(out):raise ValueError("missing core station metadata")
     return out
 def station(raw,key,allow_empty=False):
     daily={}; seen=set(); counts={"missing":0,"quality_flagged":0,"implausible":0,"inverted_pairs":0}

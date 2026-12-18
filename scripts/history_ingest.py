@@ -24,14 +24,17 @@ def ingest(root):
     root.mkdir(parents=True,exist_ok=True)
     manifest={"commit":os.getenv("GITHUB_SHA","local"),"run":os.getenv("GITHUB_RUN_ID","local"),"sources":{}}
     with Archive(root/"history.sqlite") as a:
+        available=None
         for key,(url,cap,kind,units,version,rights) in SOURCES.items():
+            if key in STATIONS and key not in available:continue
             raw=fetch(url,cap);obj=normalize(key,raw);norm=encoded(obj)
+            if key=="inventory":available=set(obj);manifest["metadata_holds"]=sorted(set(STATIONS)-available)
             if key in STATIONS and len(obj["months"])<120:print("STATION COVERAGE HOLD",key,len(obj["months"]),flush=True)
             r=SourceReceipt(key,version,url,iso(dt.datetime.now(dt.timezone.utc)),kind,units,"historical archive; selected scope through 2025",digest(raw),len(raw),rights)
             ident=a.ingest(r,raw);(root/(key+".json")).write_bytes(norm)
             manifest["sources"][key]={"receipt":ident,"raw_sha256":r.sha256,"raw_bytes":len(raw),"normalized_sha256":digest(norm),"summary":summary(key,obj)}
             print("HISTORY SOURCE PASS",key,json.dumps(manifest["sources"][key],sort_keys=True),flush=True)
-        qual=[k for k in STATIONS if manifest["sources"][k]["summary"]["months"]>=120]
+        qual=[k for k in STATIONS if k in manifest["sources"] and manifest["sources"][k]["summary"]["months"]>=120]
         if not set(("US","RS","CH","UK")).issubset({k[:2] for k in qual}):raise ValueError("four-country coverage gate failed")
         manifest["qualified_stations"]=qual;manifest["coverage_holds"]=[k for k in STATIONS if k not in qual]
         manifest["archive"]=a.audit();a.backup(root/"snapshot.sqlite")
@@ -39,7 +42,7 @@ def ingest(root):
     print("HISTORY INGEST PASS",json.dumps(manifest,sort_keys=True),flush=True)
 def replay(root):
     m=json.loads((root/"manifest.json").read_text());p=root/"snapshot.sqlite"
-    if m["commit"]!=os.getenv("GITHUB_SHA","local") or m["run"]!=os.getenv("GITHUB_RUN_ID","local") or digest(p.read_bytes())!=m["snapshot_sha256"] or set(m["sources"])!=set(SOURCES):raise ValueError("snapshot lineage")
+    if m["commit"]!=os.getenv("GITHUB_SHA","local") or m["run"]!=os.getenv("GITHUB_RUN_ID","local") or digest(p.read_bytes())!=m["snapshot_sha256"] or set(m["sources"])!=(set(SOURCES)-set(m["metadata_holds"])):raise ValueError("snapshot lineage")
     with Archive(p,False) as a:
         if a.audit()!=m["archive"]:raise ValueError("archive mismatch")
         for key,s in m["sources"].items():

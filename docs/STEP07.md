@@ -11,3 +11,6 @@ Raw archive in temporary qualification artifact (1 day; public source data, rese
 
 ## First run failure and predeclared repair
 Run 50213897348: 47 tests passed, metadata and US/Russia/China files decoded, Heathrow UKM00003772 failed 120 qualified-month gate; subsequent sources not attempted. Preserve Heathrow as a coverage hold, add separately identified Lerwick UKM00003005 and Heathrow ECA UKE00107650 candidates; same thresholds, require at least one qualifying station per country. Do not merge stations, do not treat same-site series as independent, do not select based on trends. ECA longitude metadata may have sign issues; preserve native inventory and require coordinate review before display. If an individual station yields zero months, return explicit empty record (not a pass). The four-country gate is unchanged. RSS and reanalysis still unqualified.
+
+## Inventory gate repair
+Run 50214083419: 48 tests passed, inventory missing at least one optional UK candidate. Require all four original IDs, explicitly retain optional metadata holds, add two named ECA candidates (Hampstead UKE00105915, Rothamsted UKE00105900) from documented GHCN station listings. Preserve geographic caveat for ECA coordinates. No threshold change or trend-based selection. Replay verifies only the exact available source set, including explicit holds.
