@@ -15,10 +15,14 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'netCDF4==1.7.2' 'numpy==2.2.6'
       - name: Synthetic reference tests
-        run: python3 -m unittest discover -s tests -v
+        run: python -m unittest discover -s tests -v
       - name: Real HadCRUT pilot
-        run: PYTHONPATH=. python3 scripts/hadcrut_pilot.py
+        run: PYTHONPATH=. python scripts/hadcrut_pilot.py
       - name: Retain numerical evidence
         if: always()
         uses: actions/upload-artifact@v4

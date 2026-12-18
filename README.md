@@ -2,7 +2,7 @@
 
 Independent, reproducible planetary weather and climate research. Compare observations, reanalyses, operational forecasts and climate projections without conflating them. No predetermined scientific outcome.
 
-**Status:** bounded research ingestion and reproducibility gates through Step 07 passed. Production deployment and full scientific replication remain unqualified.
+**Status:** bounded research ingestion and reproducibility gates through Step 08 passed. Production deployment and full scientific replication remain unqualified.
 
 - [Master roadmap](docs/ROADMAP.md)
 - [Source catalog](research/sources.tsv)
@@ -50,4 +50,4 @@ Worldwide station observations and US/European 6-hour global model temperature f
 
 ## Step 08 — ocean, solar, cryosphere and paleoclimate
 
-[Methods and qualification gate](docs/STEP08.md) · [Hosted runner](.github/workflows/step08-domains.yml). Implementation submitted; awaiting real ingestion and independent replay evidence.
+[Methods and qualification gate](docs/STEP08.md) · [Hosted runner](.github/workflows/step08-domains.yml). Bounded qualification passed: 59 tests, 20 real-source files in all four domains, independently restored and replayed. [Run 50223894863](https://github.com/SouthPaw302/EarthObservatory/actions/runs/50223894863). Legacy CI dependency repairs submitted; production storage and public delivery remain unqualified.
