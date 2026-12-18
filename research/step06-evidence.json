@@ -1,0 +1,86 @@
+{
+  "status": "bounded_gate_pass",
+  "unit_tests": 41,
+  "run": 50213364667,
+  "ingest_job": 154863052234,
+  "replay_job": 154863170250,
+  "manifest": {
+    "as_of_utc": "2026-12-18T02:57:27.360769Z",
+    "common_initialization_utc": "2026-12-17T12:00:00Z",
+    "sources": {
+      "metar": {
+        "receipt": "4bcb3f80bd679b8fc45cfe033a392e275ccb52ba72c9371323ac547cc730ddac",
+        "raw_sha256": "d7165e7b84366d25a154a171862db23f538a0470cf60d076dbf00d64b5df75b0",
+        "raw_bytes": 249991,
+        "normalized_sha256": "7e4ce281035b9c99c53527cf6b770535f5db2c09bff7cd2bb1ba1035f7f02c8c"
+      },
+      "gfs": {
+        "receipt": "76132f3803b72a25d2df41934766db9cb6724d48f0e143221795597c2a48b507",
+        "raw_sha256": "d10d43e2c39cf260b8da7d4968762c7aa190a63c21bd229289ced75d1e22cc44",
+        "raw_bytes": 874093,
+        "normalized_sha256": "9a61564c2ccb0c53341b0cadc10050503d89cd7aa784821120aa236de1ae8dc3",
+        "index_url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20261217/12/atmos/gfs.t12z.pgrb2.0p25.f006.idx",
+        "index_sha256": "cf0a2488c132b987b2257ba1ccab8d120be2c1e7667d0d38c93f56b3d9cc4f2a",
+        "range": [
+          416234504,
+          417108596
+        ]
+      },
+      "ifs": {
+        "receipt": "eaf769da2cdbb17d83d97c90d272893a2f3ba449282d306b5f0f14f0c7fc38ca",
+        "raw_sha256": "a42c6f52c5fde97a01830562dfe3f1c003227e7a1b5e7c72bb99b2e073792cc7",
+        "raw_bytes": 317465,
+        "normalized_sha256": "f8ffdd34dc58d40b2f3c8f536c094a46834e6ebee62d473dc3f90047e3b2dd41",
+        "index_url": "https://data.ecmwf.int/forecasts/20261217/12z/ifs/0p25/oper/20261217120000-6h-oper-fc.index",
+        "index_sha256": "60cea25895277650188e3546ba1ebbac27b32ca05db3648fdad6b19c3d2bc135",
+        "range": [
+          21285518,
+          21602982
+        ]
+      }
+    },
+    "commit": "9822df0704c20576a0a176cdbd351e15348c833e",
+    "run": "50213364667",
+    "archive": {
+      "receipts": 3,
+      "blobs": 3,
+      "active": {
+        "gfs": "76132f3803b72a25d2df41934766db9cb6724d48f0e143221795597c2a48b507",
+        "ifs": "eaf769da2cdbb17d83d97c90d272893a2f3ba449282d306b5f0f14f0c7fc38ca",
+        "metar": "4bcb3f80bd679b8fc45cfe033a392e275ccb52ba72c9371323ac547cc730ddac"
+      }
+    },
+    "snapshot_sha256": "4b9264a595e0b299a303f73c1a969bf0a25bac09e1be4de5be488396da189a24"
+  },
+  "summary": {
+    "stations": 4918,
+    "quadrants": 4,
+    "common_cycle": "2026-12-17T12:00:00Z",
+    "valid": "2026-12-17T18:00:00Z",
+    "models": {
+      "gfs": {
+        "min_c": -50.21,
+        "max_c": 42.79,
+        "grid": [
+          721,
+          1440
+        ]
+      },
+      "ifs": {
+        "min_c": -54.311,
+        "max_c": 41.439,
+        "grid": [
+          721,
+          1440
+        ]
+      }
+    }
+  },
+  "replay": "success; raw archive and normalized hashes reproduced",
+  "limitations": [
+    "One-shot, not continuous service.",
+    "Forecast valid time already elapsed at retrieval.",
+    "No forecast skill or causal attribution inference.",
+    "China and Russia access deferred."
+  ]
+}

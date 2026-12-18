@@ -5,7 +5,7 @@
 03 Mathematical standards and validation protocols (bounded gate passed)
 04 Extract and qualify existing technology (bounded gate passed)
 05 Persistent scientific archive and distributed processing (bounded gate passed; production storage not provisioned)
-06 Live observations and operational forecasts (qualification submitted)
+06 Live observations and operational forecasts (bounded gate passed; continuous production feed not deployed)
 07 Historical stations, satellite records and reanalysis
 08 Ocean, solar, cryosphere and paleoclimate
 09 Interactive 3D Earth

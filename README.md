@@ -42,4 +42,4 @@ Step 04 hosted reference qualification passed 26/26 tests. Owner deferred outsta
 
 [Live data methods and gate](docs/STEP06.md) · [Ingestion runner](.github/workflows/step06-live.yml)
 
-Worldwide station observations and US/European 6-hour global model temperature fields; actual hosted verification pending. No scheduled public feed deployed yet.
+Worldwide station observations and US/European 6-hour global model temperature fields; bounded hosted gate passed (41 tests; 4,918 recent observations; two full global model fields; independent archive replay). No scheduled public feed deployed yet.
