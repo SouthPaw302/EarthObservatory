@@ -31,4 +31,13 @@ jobs:
           Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --quit-after 5 | tee /tmp/godot-scene.log
           grep -F 'SST rendered instances: 10988' /tmp/godot-scene.log
 
-          grep -E 'Terrain land instances: [1-9][0-9]+' /tmp/godot-scene.log
+          grep -E 'Terrain triangles: [1-9][0-9]+ coastline segments: [1-9][0-9]+' /tmp/godot-scene.log
+      - name: Render actual frame
+        run: |
+          timeout 90 xvfb-run -a Godot_v4.4.1-stable_linux.x86_64 --path godot --rendering-method gl_compatibility -- --capture
+          python -m pip install Pillow
+          python -c "from PIL import Image; im=Image.open('/tmp/earth.png').convert('RGB'); assert im.width>=640 and im.height>=360; assert len(im.getcolors(im.width*im.height))>100"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: earth-visual-qualification
+          path: /tmp/earth.png

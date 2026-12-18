@@ -1,0 +1,1 @@
+Continuous ETOPO1 mesh with cyclic longitude, missing triangles omitted, zero-elevation contours interpolated from the coarse grid (not surveyed coastline), 10x positive relief, sea surface flattened, illustrative atmosphere not a measured atmospheric field. CI captures a real software-rendered frame; pixel diversity is a smoke test, not human visual acceptance.
