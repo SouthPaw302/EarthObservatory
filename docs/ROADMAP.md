@@ -7,7 +7,7 @@
 05 Persistent scientific archive and distributed processing (bounded gate passed; production storage not provisioned)
 06 Live observations and operational forecasts (bounded gate passed; continuous production feed not deployed)
 07 Historical stations, satellite records and reanalysis (bounded gate passed)
-08 Ocean, solar, cryosphere and paleoclimate (bounded gate passed; older workflow dependency regressions being rechecked)
+08 Ocean, solar, cryosphere and paleoclimate (bounded gate passed; older workflow dependency regressions cleared)
 09 Interactive 3D Earth
 10 Timeline, atmospheric layers and playback
 11 International weather and climate model comparison

@@ -50,4 +50,4 @@ Worldwide station observations and US/European 6-hour global model temperature f
 
 ## Step 08 — ocean, solar, cryosphere and paleoclimate
 
-[Methods and qualification gate](docs/STEP08.md) · [Hosted runner](.github/workflows/step08-domains.yml). Bounded qualification passed: 59 tests, 20 real-source files in all four domains, independently restored and replayed. [Run 50223894863](https://github.com/SouthPaw302/EarthObservatory/actions/runs/50223894863). Legacy CI dependency repairs submitted; production storage and public delivery remain unqualified.
+[Methods and qualification gate](docs/STEP08.md) · [Hosted runner](.github/workflows/step08-domains.yml). Bounded qualification passed: 59 tests, 20 real-source files in all four domains, independently restored and replayed. [Run 50223894863](https://github.com/SouthPaw302/EarthObservatory/actions/runs/50223894863). Legacy CI dependency repairs verified (Steps 03–06 all passed); production storage and public delivery remain unqualified.

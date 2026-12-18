@@ -359,6 +359,31 @@
       50223894820,
       50223894829
     ],
-    "legacy_ci_cause": "NetCDF4 missing in older runners; dependencies added for subsequent runs"
+    "legacy_ci_cause": "NetCDF4 missing in older runners; dependencies added for subsequent runs",
+    "legacy_ci_repairs": {
+      "commit": "f5ba946a2be3ed0dd0e7fc347148367ebc6e3535",
+      "runs": [
+        {
+          "step": "03",
+          "run_id": 50224133052,
+          "result": "success"
+        },
+        {
+          "step": "04",
+          "run_id": 50224133012,
+          "result": "success"
+        },
+        {
+          "step": "05",
+          "run_id": 50224133062,
+          "result": "success"
+        },
+        {
+          "step": "06",
+          "run_id": 50224133116,
+          "result": "success"
+        }
+      ]
+    }
   }
 }
