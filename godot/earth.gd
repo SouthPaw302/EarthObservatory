@@ -47,7 +47,7 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var label := Label.new()
-	label.text = "EarthObservatory | Geographic grid only — scientific data not loaded\nDrag to orbit • Scroll to zoom"
+	label.text = load_sst() + "\nDrag to orbit • Scroll to zoom"
 	label.position = Vector2(16,16)
 	layer.add_child(label)
 
@@ -66,3 +66,38 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			distance = minf(12.0, distance * 1.1)
 		update_camera()
+
+func load_sst() -> String:
+	if not FileAccess.file_exists("res://sst.json"):
+		return "Geographic grid only — scientific data not loaded"
+	var data = JSON.parse_string(FileAccess.get_file_as_string("res://sst.json"))
+	assert(data is Dictionary and data["units"] == "degC")
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.009
+	mesh.height = 0.018
+	mesh.radial_segments = 6
+	mesh.rings = 3
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	mesh.material = mat
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = mesh
+	mm.instance_count = int(data["valid_cells"])
+	var n := 0
+	for i in range(data["latitudes"].size()):
+		for j in range(data["longitudes"].size()):
+			var v = data["values_c"][i][j]
+			if v == null:
+				continue
+			mm.set_instance_transform(n, Transform3D(Basis.IDENTITY, geographic(data["latitudes"][i],data["longitudes"][j],1.012)))
+			mm.set_instance_color(n, Color("#204bff").lerp(Color("#ff5420"),clampf((float(v)+3.0)/38.0,0.0,1.0)))
+			n += 1
+	assert(n == mm.instance_count)
+	var overlay := MultiMeshInstance3D.new()
+	overlay.multimesh = mm
+	add_child(overlay)
+	print("SST rendered instances: ",n)
+	return "NOAA ERSST v5 | "+str(data["month"])+" | reconstruction | °C\nBlue -3°C / red 35°C and above | missing cells omitted"
