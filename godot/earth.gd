@@ -47,7 +47,7 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var label := Label.new()
-	label.text = load_sst() + "\nDrag to orbit • Scroll to zoom"
+	label.text = load_terrain() + "\n" + load_sst() + "\nDrag to orbit • Scroll to zoom"
 	label.position = Vector2(16,16)
 	layer.add_child(label)
 
@@ -101,3 +101,37 @@ func load_sst() -> String:
 	add_child(overlay)
 	print("SST rendered instances: ",n)
 	return "NOAA ERSST v5 | "+str(data["month"])+" | reconstruction | °C\nBlue -3°C / red 35°C and above | missing cells omitted"
+
+func load_terrain() -> String:
+	if not FileAccess.file_exists("res://terrain.json"):
+		return "Elevation unavailable"
+	var data = JSON.parse_string(FileAccess.get_file_as_string("res://terrain.json"))
+	assert(data is Dictionary and data["units"] == "m")
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.013
+	mesh.height = 0.026
+	mesh.radial_segments = 6
+	mesh.rings = 3
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	mesh.material = mat
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = mesh
+	var land := []
+	for p in data["points"]:
+		if float(p[2]) >= 0:
+			land.append(p)
+	mm.instance_count = land.size()
+	for i in range(land.size()):
+		var p = land[i]
+		var z := float(p[2])
+		mm.set_instance_transform(i,Transform3D(Basis.IDENTITY,geographic(p[0],p[1],1.006+z/6371000.0*10.0)))
+		mm.set_instance_color(i,Color("#42734a").lerp(Color("#e6d5b0"),clampf(z/5000.0,0.0,1.0)))
+	var layer := MultiMeshInstance3D.new()
+	layer.multimesh = mm
+	add_child(layer)
+	print("Terrain land instances: ",land.size())
+	return "NOAA ETOPO1 | sampled land elevation | vertical exaggeration 10x"

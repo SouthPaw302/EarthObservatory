@@ -23,9 +23,12 @@ jobs:
           python-version: '3.11'
       - run: pip install netCDF4==1.7.2 numpy==2.2.6
       - run: PYTHONPATH=. python scripts/globe_data.py
+      - run: python scripts/globe_terrain.py
       - name: Import and test
         run: |
           Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --editor --import --quit
           Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --script res://test_geography.gd
           Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --quit-after 5 | tee /tmp/godot-scene.log
           grep -F 'SST rendered instances: 10988' /tmp/godot-scene.log
+
+          grep -E 'Terrain land instances: [1-9][0-9]+' /tmp/godot-scene.log
