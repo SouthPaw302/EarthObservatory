@@ -36,4 +36,4 @@ Step 03: 15/15 tests and actual HadCRUT pilot passed, run 50175209377. Step 04: 
 
 [Archive design and gate](docs/STEP05.md) · [Archive engine](earthobs/archive.py) · [Distributed runner](.github/workflows/step05-archive.yml)
 
-Step 04 hosted reference qualification passed 26/26 tests. Owner deferred outstanding Step 02 data access work. Step 05 submitted; hosted verification pending.
+Step 04 hosted reference qualification passed 26/26 tests. Owner deferred outstanding Step 02 data access work. Step 05 bounded archive and distributed CPU gate passed: 34 tests, four hosted jobs, real HadCRUT backup/restore and exact independent replay. Production storage provisioning remains open. Evidence: [run 50212883591](https://github.com/SouthPaw302/EarthObservatory/actions/runs/50212883591).

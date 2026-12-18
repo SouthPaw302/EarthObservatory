@@ -1,0 +1,67 @@
+{
+  "status": "bounded_gate_pass",
+  "run": 50212883591,
+  "verified_commit": "666697e526e838673c438f1096cb52dc9e396a93",
+  "unit_tests": {
+    "passed": 34,
+    "failed": 0
+  },
+  "jobs": [
+    {
+      "id": 154861455774,
+      "role": "intake",
+      "status": "success"
+    },
+    {
+      "id": 154861541241,
+      "role": "noninfilled",
+      "runner": "GitHub Actions 1000015025",
+      "status": "success"
+    },
+    {
+      "id": 154861541299,
+      "role": "analysis",
+      "runner": "GitHub Actions 1000015026",
+      "status": "success"
+    },
+    {
+      "id": 154861624296,
+      "role": "reconcile",
+      "status": "success"
+    }
+  ],
+  "snapshot_sha256": "ba034592252e4e32cdba807129cbdc12f9154a798b0fbae142f274ba3154e1d8",
+  "archive": {
+    "receipts": 2,
+    "blobs": 2
+  },
+  "trends": {
+    "analysis": {
+      "input_sha256": "3a244a88d0d545826f0381d4d84ac3edb985aad45d92fd232450706361af93a3",
+      "receipt": "61cd497ff5574ce84d7b4f76a83dcb47c4fa2f7105926703de167c6acb771ca8",
+      "slope_per_decade": 0.20722706332678073,
+      "approx_95_ci": [
+        0.17687953517659158,
+        0.23757459147696988
+      ]
+    },
+    "noninfilled": {
+      "input_sha256": "0c97dc1ea882c33e16db9d27eee7f8958c91f757d4160ca26674e89b10e547f2",
+      "receipt": "7d8f47f5f07b4decc719a55da503b61f1545e7c134eb2d4195f87ef6ebbfd4ea",
+      "slope_per_decade": 0.1944660468952359,
+      "approx_95_ci": [
+        0.1668937086735049,
+        0.22203838511696689
+      ]
+    }
+  },
+  "period": [
+    1979,
+    2025
+  ],
+  "hac_lag": 3,
+  "limitations": [
+    "Shared HadCRUT inputs; not independent climate attribution.",
+    "Temporary CI snapshot, no provisioned remote production storage."
+  ]
+}
