@@ -1,4 +1,5 @@
 [build]
+  command = "bash scripts/build_web.sh"
   publish = "web"
 
 [[headers]]
@@ -6,7 +7,18 @@
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
-    X-Frame-Options = "DENY"
+    X-Frame-Options = "SAMEORIGIN"
+
+[[headers]]
+  for = "/simulation/*"
+  [headers.values]
+    Cache-Control = "public, max-age=300"
+    Cross-Origin-Resource-Policy = "same-origin"
+
+[[headers]]
+  for = "/simulation/*.wasm"
+  [headers.values]
+    Content-Type = "application/wasm"
 
 [[headers]]
   for = "/status.json"
