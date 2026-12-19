@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install netCDF4==1.7.2 numpy==2.2.6
-      - run: PYTHONPATH=. python scripts/globe_data.py
+      - run: PYTHONPATH=. python scripts/globe_series.py
       - run: python scripts/globe_terrain.py
       - name: Import and test
         run: |
