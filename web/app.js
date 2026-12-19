@@ -34,6 +34,7 @@
       send("grid", byId("grid").checked);
       send("atmosphere", byId("atmosphere").checked);
     }
+    if (m.name === "camera") { const p=m; byId("coordinates").textContent=Number(p.lat).toFixed(1)+"° "+(p.lat>=0?"N":"S")+", "+Math.abs(Number(p.lon)).toFixed(1)+"°"+(p.lon>=0?"E":"W"); byId("zoom-level").textContent=Number(p.distance).toFixed(2)+" Earth radii"; }
     if (m.name === "datasets") {
       byId("terrain-value").textContent = m.terrain ? "NOAA elevation loaded" : "Not loaded";
       byId("ocean-value").textContent = m.sst ? "NOAA reconstruction loaded" : "Not loaded";
