@@ -70,6 +70,8 @@ func _ready() -> void:
 func update_camera() -> void:
 	camera.position = distance * Vector3(cos(pitch)*sin(yaw), sin(pitch), cos(pitch)*cos(yaw))
 	camera.look_at(Vector3.ZERO)
+	if OS.has_feature("web"):
+		_report_camera()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
@@ -207,6 +209,7 @@ func _setup_browser_bridge() -> void:
 	browser.godotDispatch = JavaScriptBridge.create_callback(_browser_message)
 	JavaScriptBridge.eval("window.addEventListener('message', function(event) { if (event.origin !== location.origin || !event.data || event.data.source !== 'planetary-overwatch') return; window.godotDispatch(JSON.stringify(event.data)); });")
 	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'ready'}, location.origin);")
+	_report_camera()
 	var has_terrain := FileAccess.file_exists("res://terrain.json")
 	var has_sst := FileAccess.file_exists("res://sst.json")
 	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'datasets',terrain:" + str(has_terrain).to_lower() + ",sst:" + str(has_sst).to_lower() + "}, location.origin);")
@@ -246,3 +249,11 @@ func _browser_message(arguments: Array) -> void:
 					pitch = 0.0
 					distance = 3.5
 			update_camera()
+
+func _report_camera() -> void:
+	if not OS.has_feature("web"):
+		return
+	# Center of the globe in the camera view, not a ground-truth picked location.
+	var lat := rad_to_deg(pitch)
+	var lon := wrapf(90.0 - rad_to_deg(yaw), -180.0, 180.0)
+	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'camera',lat:" + str(lat) + ",lon:" + str(lon) + ",distance:" + str(distance) + "},location.origin);")
