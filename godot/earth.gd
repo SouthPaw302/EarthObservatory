@@ -4,6 +4,13 @@ var camera: Camera3D
 var yaw := 0.0
 var pitch := 0.0
 var distance := 3.5
+var grid_node: MeshInstance3D
+var terrain_node: MeshInstance3D
+var coast_node: MeshInstance3D
+var ocean_node: MultiMeshInstance3D
+var sst_series: Dictionary = {}
+var sst_months: Array = []
+var atmosphere_node: MeshInstance3D
 
 static func geographic(lat: float, lon: float, radius: float = 1.0) -> Vector3:
 	var a := deg_to_rad(lat)
@@ -40,6 +47,7 @@ func _ready() -> void:
 	var lines := MeshInstance3D.new()
 	lines.mesh = grid
 	add_child(lines)
+	grid_node = lines
 	camera = Camera3D.new()
 	add_child(camera)
 	camera.current = true
@@ -50,6 +58,10 @@ func _ready() -> void:
 	label.text = load_terrain() + "\n" + load_sst() + "\nDrag to orbit • Scroll to zoom"
 	label.position = Vector2(16,16)
 	layer.add_child(label)
+	if OS.has_feature("web"):
+		label.visible = false
+		_setup_browser_bridge()
+	_set_layer("terrain")
 	if "--capture" in OS.get_cmdline_user_args():
 		await get_tree().process_frame
 		await RenderingServer.frame_post_draw
@@ -60,6 +72,8 @@ func _ready() -> void:
 func update_camera() -> void:
 	camera.position = distance * Vector3(cos(pitch)*sin(yaw), sin(pitch), cos(pitch)*cos(yaw))
 	camera.look_at(Vector3.ZERO)
+	if OS.has_feature("web"):
+		_report_camera()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
@@ -74,10 +88,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		update_camera()
 
 func load_sst() -> String:
-	if not FileAccess.file_exists("res://sst.json"):
-		return "Geographic grid only — scientific data not loaded"
-	var data = JSON.parse_string(FileAccess.get_file_as_string("res://sst.json"))
-	assert(data is Dictionary and data["units"] == "degC")
+	if not FileAccess.file_exists("res://sst_series.json"):
+		return "NOAA SST history unavailable — no reconstruction frames loaded"
+	var data = JSON.parse_string(FileAccess.get_file_as_string("res://sst_series.json"))
+	if not data is Dictionary or data.get("units") != "degC":
+		return "NOAA SST format invalid"
+	if data.get("frames", []).is_empty():
+		return "NOAA SST sequence empty"
+	sst_series = data
+	sst_months.clear()
+	for frame in data["frames"]:
+		sst_months.append(frame["month"])
 	var mesh := SphereMesh.new()
 	mesh.radius = 0.009
 	mesh.height = 0.018
@@ -93,20 +114,41 @@ func load_sst() -> String:
 	mm.mesh = mesh
 	mm.instance_count = int(data["valid_cells"])
 	var n := 0
+	var frame = data["frames"][0]
 	for i in range(data["latitudes"].size()):
 		for j in range(data["longitudes"].size()):
-			var v = data["values_c"][i][j]
+			var v = frame["values_c"][i][j]
 			if v == null:
 				continue
-			mm.set_instance_transform(n, Transform3D(Basis.IDENTITY, geographic(data["latitudes"][i],data["longitudes"][j],1.012)))
-			mm.set_instance_color(n, Color("#204bff").lerp(Color("#ff5420"),clampf((float(v)+3.0)/38.0,0.0,1.0)))
+			mm.set_instance_transform(n, Transform3D(Basis.IDENTITY, geographic(float(data["latitudes"][i]),float(data["longitudes"][j]),1.012)))
+			mm.set_instance_color(n, _sst_color(float(v)))
 			n += 1
 	assert(n == mm.instance_count)
 	var overlay := MultiMeshInstance3D.new()
 	overlay.multimesh = mm
 	add_child(overlay)
+	ocean_node = overlay
 	print("SST rendered instances: ",n)
-	return "NOAA ERSST v5 | "+str(data["month"])+" | reconstruction | °C\nBlue -3°C / red 35°C and above | missing cells omitted"
+	return "NOAA ERSST v5 | "+str(sst_months.size())+" qualified monthly reconstructions | °C"
+
+func _sst_color(value: float) -> Color:
+	return Color("#204bff").lerp(Color("#ff5420"), clampf((value + 3.0) / 38.0, 0.0, 1.0))
+
+func _set_sst_frame(index: int) -> void:
+	if ocean_node == null or index < 0 or index >= sst_months.size():
+		return
+	var frame = sst_series["frames"][index]
+	var mm := ocean_node.multimesh
+	var n := 0
+	for row in frame["values_c"]:
+		for value in row:
+			if value == null:
+				continue
+			mm.set_instance_color(n, _sst_color(float(value)))
+			n += 1
+	assert(n == mm.instance_count)
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'period',value:'" + str(sst_months[index]) + "'},location.origin);")
 
 func load_terrain() -> String:
 	if not FileAccess.file_exists("res://terrain.json"):
@@ -166,10 +208,12 @@ func load_terrain() -> String:
 	var terrain := MeshInstance3D.new()
 	terrain.mesh = surface.commit()
 	add_child(terrain)
+	terrain_node = terrain
 	coast.surface_end()
 	var outline := MeshInstance3D.new()
 	outline.mesh = coast
 	add_child(outline)
+	coast_node = outline
 	var atmosphere := MeshInstance3D.new()
 	var shell := SphereMesh.new()
 	shell.radius = 1.045
@@ -183,6 +227,66 @@ func load_terrain() -> String:
 	glow.shader = shader
 	atmosphere.material_override = glow
 	add_child(atmosphere)
+	atmosphere_node = atmosphere
 	print("Terrain triangles: ",count," coastline segments: ",segments)
 	return "NOAA ETOPO1 | 2-degree interpolated terrain | 10x relief | derived zero-elevation coastline"
 
+
+# The browser controls send explicit commands, never scientific data values.
+func _setup_browser_bridge() -> void:
+	var browser := JavaScriptBridge.get_interface("window")
+	browser.godotDispatch = JavaScriptBridge.create_callback(_browser_message)
+	JavaScriptBridge.eval("window.addEventListener('message', function(event) { if (event.origin !== location.origin || !event.data || event.data.source !== 'planetary-overwatch') return; window.godotDispatch(JSON.stringify(event.data)); });")
+	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'ready'}, location.origin);")
+	_report_camera()
+	var has_terrain := FileAccess.file_exists("res://terrain.json")
+	var has_sst := FileAccess.file_exists("res://sst_series.json")
+	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'datasets',terrain:" + str(has_terrain).to_lower() + ",sst:" + str(has_sst).to_lower() + "}, location.origin);")
+	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'periods',value:" + JSON.stringify(sst_months) + "}, location.origin);")
+
+func _set_layer(layer_name: String) -> void:
+	if terrain_node != null:
+		terrain_node.visible = layer_name == "terrain"
+	if coast_node != null:
+		coast_node.visible = layer_name == "terrain"
+	if ocean_node != null:
+		ocean_node.visible = layer_name == "sst"
+
+func _browser_message(arguments: Array) -> void:
+	if arguments.is_empty() or not arguments[0] is String:
+		return
+	var event = JSON.parse_string(arguments[0])
+	if not event is Dictionary:
+		return
+	match str(event.get("name", "")):
+		"layer":
+			if event.get("value", "") in ["terrain", "sst", "grid"]:
+				_set_layer(str(event["value"]))
+		"grid":
+			if grid_node != null:
+				grid_node.visible = event.get("value", false) == true
+		"atmosphere":
+			if atmosphere_node != null:
+				atmosphere_node.visible = event.get("value", false) == true
+		"period":
+			if event.get("value") is float or event.get("value") is int:
+				_set_sst_frame(int(event["value"]))
+		"camera":
+			match str(event.get("value", "")):
+				"left": yaw -= 0.15
+				"right": yaw += 0.15
+				"zoom_in": distance = maxf(1.25, distance * 0.88)
+				"zoom_out": distance = minf(12.0, distance * 1.12)
+				"reset":
+					yaw = 0.0
+					pitch = 0.0
+					distance = 3.5
+			update_camera()
+
+func _report_camera() -> void:
+	if not OS.has_feature("web"):
+		return
+	# Center of the globe in the camera view, not a ground-truth picked location.
+	var lat := rad_to_deg(pitch)
+	var lon := wrapf(rad_to_deg(yaw) - 90.0, -180.0, 180.0)
+	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'camera',lat:" + str(lat) + ",lon:" + str(lon) + ",distance:" + str(distance) + "},location.origin);")

@@ -1,7 +1,11 @@
 {
-  "stage": 4,
-  "stage03": "bounded_gate_pass",
-  "stage04": "validation_pending",
+  "project": "PlanetaryOverwatch",
+  "stage": 10,
+  "phase": "development",
+  "browser_export": "github_actions_qualification",
+  "scientific_layer_manifest": "/layers.json",
+  "historical_timeline": "NOAA ERSST v5 qualified months when bundled",
   "live_weather": false,
-  "source": "https://github.com/SouthPaw302/EarthObservatory/actions/runs/50175209377"
+  "production_qualified": false,
+  "source": "https://github.com/SouthPaw302/EarthObservatory/actions"
 }

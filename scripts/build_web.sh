@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Reproducible Godot 4 web export for the Netlify publish directory.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+VERSION="4.4.1"
+GODOT="/tmp/earthobs-godot-$VERSION"
+TEMPLATES="$HOME/.local/share/godot/export_templates/$VERSION.stable"
+if [ ! -x "$GODOT" ]; then
+  curl --fail --location --retry 3 "https://github.com/godotengine/godot-builds/releases/download/$VERSION-stable/Godot_v$VERSION-stable_linux.x86_64.zip" --output /tmp/earthobs-godot.zip
+  mkdir -p /tmp/earthobs-engine
+  unzip -qo /tmp/earthobs-godot.zip -d /tmp/earthobs-engine
+  cp "/tmp/earthobs-engine/Godot_v$VERSION-stable_linux.x86_64" "$GODOT"
+  chmod +x "$GODOT"
+fi
+if [ ! -f "$TEMPLATES/web_release.zip" ]; then
+  curl --fail --location --retry 3 "https://github.com/godotengine/godot-builds/releases/download/$VERSION-stable/Godot_v$VERSION-stable_export_templates.tpz" --output /tmp/earthobs-templates.tpz
+  mkdir -p /tmp/earthobs-templates "$TEMPLATES"
+  unzip -qo /tmp/earthobs-templates.tpz -d /tmp/earthobs-templates
+  cp /tmp/earthobs-templates/templates/* "$TEMPLATES/"
+fi
+# Only source-backed data can enter the browser scene. A failed provider download
+# leaves the corresponding Godot layer unavailable; it never generates stand-ins.
+if [ "${EARTHOBS_FETCH_SCIENCE:-1}" = "1" ]; then
+  python3 -m pip install --user netCDF4==1.7.2 numpy==2.2.6
+  PYTHONPATH=. python3 scripts/globe_series.py || { echo "WARNING: verified SST sequence unavailable; omitted"; rm -f godot/sst_series.json; }
+  PYTHONPATH=. python3 scripts/globe_terrain.py || { echo "WARNING: terrain source unavailable; layer omitted"; rm -f godot/terrain.json; }
+fi
+mkdir -p web/simulation
+python3 - <<'PY'
+import json, pathlib, hashlib
+root=pathlib.Path("godot")
+layers={}
+for name in ("terrain","sst_series"):
+    path=root/(name+".json")
+    if path.is_file():
+        data=json.loads(path.read_text())
+        layers["sst" if name=="sst_series" else name]={"available":True,"source":data.get("dataset",data.get("source")),"sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"periods":[f["month"] for f in data.get("frames",[])] if name=="sst_series" else [],"kind":"reconstruction" if name=="sst_series" else "terrain"}
+    else:
+        layers["sst" if name=="sst_series" else name]={"available":False,"reason":"Verified source unavailable or not fetched"}
+pathlib.Path("web/layers.json").write_text(json.dumps({"scientific_layers":layers,"simulation_engine":"Godot 4.4.1","live_feed":False},sort_keys=True)+"\\n")
+PY
+"$GODOT" --headless --path godot --editor --import --quit
+"$GODOT" --headless --path godot --export-release "Web" "$(pwd)/web/simulation/index.html"
+test -s web/simulation/index.html
+test -s web/simulation/index.wasm
+test -s web/simulation/index.pck
+echo "Godot 4 web export built into web/simulation"
