@@ -255,5 +255,5 @@ func _report_camera() -> void:
 		return
 	# Center of the globe in the camera view, not a ground-truth picked location.
 	var lat := rad_to_deg(pitch)
-	var lon := wrapf(90.0 - rad_to_deg(yaw), -180.0, 180.0)
+	var lon := wrapf(rad_to_deg(yaw) - 90.0, -180.0, 180.0)
 	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'camera',lat:" + str(lat) + ",lon:" + str(lon) + ",distance:" + str(distance) + "},location.origin);")
