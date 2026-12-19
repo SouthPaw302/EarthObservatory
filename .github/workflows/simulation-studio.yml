@@ -44,7 +44,9 @@ jobs:
           EARTHOBS_FETCH_SCIENCE: '0'
         run: bash scripts/build_web.sh
       - name: Check Godot numerical solver in native engine
-        run: timeout 45 /tmp/earthobs-godot-4.4.1 --headless --path godot --script res://test_live_diffusion.gd
+        run: |
+          timeout 45 /tmp/earthobs-godot-4.4.1 --headless --path godot --script res://test_live_diffusion.gd
+          timeout 45 /tmp/earthobs-godot-4.4.1 --headless --path godot --script res://test_navigator.gd
       - name: Verify the interactive browser entry point
         run: |
           npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.51.1
@@ -58,6 +60,7 @@ jobs:
           done
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           node tests/monthly-browser.cjs
+          node tests/navigator-browser.cjs
           EARTHOBS_TEST_URL=http://127.0.0.1:8765 EARTHOBS_RECIPE_OUT="$RUNNER_TEMP/browser-recipe.json" node tests/studio-browser.cjs
       - uses: actions/checkout@v4
         if: ${{ !cancelled() && steps.science.outcome == 'success' && steps.export.outcome == 'success' }}
