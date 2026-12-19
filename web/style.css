@@ -18,3 +18,9 @@
 .shared-chart meter{width:min(15rem,55%);vertical-align:middle}
 #chart-identity{overflow-wrap:anywhere}
 #visual-png{display:block;margin:.45rem 0;max-width:100%}
+
+#monthly-strength{max-width:8rem}
+#monthly-results{margin-block:1rem}
+#monthly-results h4{margin-top:0}
+#monthly-results code{overflow-wrap:anywhere}
+#monthly-comparison .experiment-actions{flex-wrap:wrap}

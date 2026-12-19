@@ -96,3 +96,15 @@ These bounded mathematical diffusion experiments are **not** physically validate
 68. Reuse the existing authenticated NeuralMesh connection for separately authorized, stateless operations. Do not put secrets in Netlify frontend code or dispatch jobs from public controls. Generated explanations remain optional and out of this batch.
 69. Test the browser chart without the engine, the matched preset in Godot, and rejection and clearing of local visual references without changing science state.
 70. Deliver one consolidated PR with exact test evidence. Verify any Netlify preview before a separately approved production promotion.
+
+## NOAA comparison without Godot — batch 71–80
+71. Admit February 2025 from the existing pinned NOAA ERSST source registry.
+72. Run the same two diffusion settings and zero-diffusion experiment on both months.
+73. Require the same ordered grid, unchanged within-month baselines and matching ocean masks; reject mismatches without remapping or filling.
+74. Compare the two diffusion responses cell by cell; report signed mean, RMS and maximum absolute change, with equal cell weights.
+75. Carry both sources, both baselines, the solver version and both output fingerprints in one versioned report.
+76. Publish the verified summary in the Netlify build; omit it on failed qualification without hiding the existing viewer.
+77. Add a browser-only comparison view with a shared parameter selector and explicit non-forecast labeling.
+78. Export the full reproducible comparison as JSON and the selected setting as CSV.
+79. Test rejection cases, pinned-source replay, exact January identity, responsive browser behavior without Godot, and regression with Godot.
+80. Deliver one consolidated PR and qualify its exact Netlify preview; production requires separate approval.
