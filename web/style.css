@@ -3,3 +3,11 @@
 
 .experiment-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
 .experiment-actions button{min-height:44px}
+
+.live-studio{margin:1rem 0;padding:.75rem 0;border-top:1px solid #476071}
+.live-studio summary{cursor:pointer;font-weight:600}
+.live-studio fieldset{border:0;margin:.55rem 0;padding:0;min-width:0}
+.studio-parameters{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.5rem 0}
+.studio-parameters input,.live-studio select{width:100%;min-height:44px}
+.live-studio button{min-height:44px}
+.live-studio [hidden]{display:none}

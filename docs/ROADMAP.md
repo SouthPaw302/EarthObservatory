@@ -72,3 +72,15 @@ These bounded mathematical diffusion experiments are **not** physically validate
 48. Exercise the interactive website, including exact scenario selection, and test the render and numerical contracts.
 49. Keep hosted NeuralMesh execution, additional physical solvers and production persistence behind separate authorization and qualification.
 50. Deliver one consolidated PR and verification evidence; separately verify the exact Netlify preview before production promotion.
+
+## Run your own experiment — batch 51–60
+51. Select only a bundled, source-verified NOAA ERSST month.
+52. Bound diffusion strength and iterations in both the form and the Godot engine.
+53. Run the scenario in the existing Godot viewer without a hosted job.
+54. Toggle between the chosen NOAA reconstruction and computed result; show paired changes.
+55. Export a local recipe with the source fingerprint, solver and comparison diagnostics.
+56. Replay that recipe against the pinned NOAA source using the existing Python solver; compare diagnostics rather than claiming cross-runtime byte identity.
+57. Use the verified replay as the input for an offline GodRender shot and receipt.
+58. Qualify an authorized live project-scoped worker separately; no owner credential or paid service is required for the browser run.
+59. Check browser interaction, replay, export, and existing playback together.
+60. Verify the exact Netlify build and confirm before promotion to production.

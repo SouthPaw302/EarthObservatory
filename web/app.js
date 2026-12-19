@@ -8,6 +8,8 @@
   const digest=id=>typeof id==="string"&&/^[0-9a-f]{64}$/.test(id);
   const report=(id,message)=>{if(digest(id))window.dispatchEvent(new CustomEvent("earthobs:experiment-selection",{detail:{id,message}}));};
   let periods = [], playTimer = null;
+  const studio = (name,detail)=>window.dispatchEvent(new CustomEvent("earthobs:studio-"+name,{detail}));
+  const pausePlayback=()=>{if(playTimer){clearInterval(playTimer);playTimer=null;byId("play").textContent="Play";}};
   const controls = [...document.querySelectorAll("[data-cmd]")];
   const setReady = (state, detail) => {
     ready = state;
@@ -55,12 +57,17 @@
     }
     if (m.name === "periods") {
       periods = Array.isArray(m.value) ? m.value.filter(v => /^\d{4}-\d{2}$/.test(v)) : [];
+      studio("months",periods);
       byId("timeline").disabled = periods.length < 2;
       byId("play").disabled = periods.length < 2;
       byId("timeline").max = Math.max(periods.length-1,0);
       byId("timeline").value = "0";
       byId("period").textContent = periods.length ? periods[0] + " · verified monthly SST reconstruction" : "No verified SST sequence";
     }
+    if (m.name === "live_experiment_result") {
+      studio("result",m.value);
+    }
+    if (m.name === "live_experiment_error") studio("error",m.value);
     if (m.name === "period") byId("period").textContent = String(m.value) + " · NOAA ERSST v5";
     if (m.name === "camera") { const p=m; byId("coordinates").textContent=Number(p.lat).toFixed(1)+"° "+(p.lat>=0?"N":"S")+", "+Math.abs(Number(p.lon)).toFixed(1)+"°"+(p.lon>=0?"E":"W"); byId("zoom-level").textContent=Number(p.distance).toFixed(2)+" Earth radii"; }
     if (m.name === "datasets") {
@@ -108,9 +115,27 @@
     byId("experiment-preset").dispatchEvent(new Event("change"));
   });
   byId("experiment-preset").addEventListener("change",e=>{send("experiment",Number(e.target.value));byId("layer").value="scenario";byId("layer-help").textContent=help.scenario;});
+  window.addEventListener("earthobs:studio-request",e=>{
+    pausePlayback();
+    send("live_experiment",e.detail);
+  });
+  window.addEventListener("earthobs:studio-view",e=>{
+    pausePlayback();
+    const {id,baseline,month}=e.detail;
+    const selected=baseline?"sst":"scenario";
+    if(!baseline)byId("layer").querySelector("option[value=scenario]").disabled=false;
+    byId("layer").value=selected;
+    byId("layer-help").textContent=help[selected];
+    const index=periods.indexOf(month);
+    if(index>=0)byId("timeline").value=String(index);
+    byId("period").textContent=month+(baseline?" · NOAA ERSST v5":" · local numerical experiment");
+    byId("scenario-status").textContent=baseline?"Showing original NOAA reconstruction":"Showing the local experiment · not a forecast";
+    send("live_experiment_view",{id,baseline});
+  });
   byId("retry").addEventListener("click", () => {
     if (playTimer) {clearInterval(playTimer);playTimer=null;byId("play").textContent="Play";}
     scenarios=[]; byId("experiment-preset").disabled=true;
+    studio("months",[]);
     ready=false; fallback.hidden=true; setReady(false,"Retrying Godot browser export");
     fallback.hidden=true; frame.src="/simulation/index.html?retry="+Date.now();
   });
