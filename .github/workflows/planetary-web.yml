@@ -26,6 +26,11 @@ jobs:
           node-version: '22'
       - name: Validate website JavaScript
         run: node --check web/app.js
+      - name: Scientific manifest and comparison regression
+        run: |
+          python3 -m unittest tests.test_comparison -v
+          PYTHONPATH=. python3 scripts/build_research.py
+          node --check web/research.js
       - name: Build native Godot for browser
         env:
           EARTHOBS_FETCH_SCIENCE: '0' # scientific data qualified independently by step09-godot
