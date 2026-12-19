@@ -65,6 +65,10 @@ func _ready() -> void:
 	grid_node = lines
 	camera = Camera3D.new()
 	camera.cull_mask = 1
+	var globe_environment := Environment.new()
+	globe_environment.background_mode = Environment.BG_COLOR
+	globe_environment.background_color = Color("#080f20")
+	camera.environment = globe_environment
 	add_child(camera)
 	camera.current = true
 	update_camera()
@@ -546,8 +550,10 @@ func _browser_message(arguments: Array) -> void:
 			if space.mode == "earth" and event.get("value") is Dictionary:
 				_fly_earth(event["value"])
 		"navigator_sample":
-			if event.get("value") in [-1,0,1]:
-				var sample: Dictionary = space.select_sample(int(event["value"]))
+			var value: Variant = event.get("value")
+			# JSON parses browser numbers as floats. Accept only exact named samples.
+			if (value is int or value is float) and is_finite(float(value)) and absf(float(value)) <= 1.0 and float(value) == floorf(float(value)):
+				var sample: Dictionary = space.select_sample(int(value))
 				if not sample.is_empty():
 					_post_experiment("navigator_sample",sample)
 		"layer":

@@ -33,7 +33,11 @@ func _ready() -> void:
 	space_camera = Camera3D.new()
 	space_camera.far = 200.0
 	space_camera.cull_mask = 2
-	space_camera.fov = 48.0
+	space_camera.fov = 62.0
+	var dark := Environment.new()
+	dark.background_mode = Environment.BG_COLOR
+	dark.background_color = Color("#030713")
+	space_camera.environment = dark
 	add_child(space_camera)
 	roman_marker = _ring()
 	add_child(roman_marker)
@@ -149,9 +153,9 @@ func travel_to(dest: String, reduced: bool) -> Dictionary:
 		return {"destination":dest,"status":"shown","ra":FORNAX_RA,"dec":FORNAX_DEC}
 	aim = _focus_point(0)
 	var path := direction(focus[1]+16.0,focus[2]-18.0)
-	space_camera.position = aim-path*4.0+Vector3.UP*0.6
+	space_camera.position = aim+path*7.0+Vector3.UP*0.55
 	space_camera.look_at(aim)
-	var arrival := aim-path*1.5+Vector3.UP*0.24
+	var arrival := aim+path*3.0+Vector3.UP*0.28
 	if reduced:
 		_camera_to(arrival)
 	else:
@@ -195,4 +199,4 @@ func zoom(factor: float) -> void:
 		if travel and travel.is_valid():
 			travel.kill()
 		var delta := space_camera.position-aim
-		_camera_to(aim+delta.normalized()*clampf(delta.length()*factor,0.65,7.5))
+		_camera_to(aim+delta.normalized()*clampf(delta.length()*factor,0.65,9.5))
