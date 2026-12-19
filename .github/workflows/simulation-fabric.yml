@@ -54,6 +54,9 @@ jobs:
           ref: 794f891e87d560ffd22c67d5b6b879a8c5592407
           path: pinned/godrender
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - name: Install pinned upstream numerical dependency
         run: python -m pip install 'numpy==2.2.6'
       - name: Qualify real engine adapters with synthetic fixture only
