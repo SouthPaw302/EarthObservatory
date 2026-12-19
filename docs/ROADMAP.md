@@ -1,26 +1,48 @@
-# Master roadmap
+# EarthObservatory / PlanetaryOverwatch master development roadmap
 
-01 International literature and dataset inventory (initial screening completed)
-02 Data accessibility, licensing, provenance and independence audit (partial; remaining families deferred by owner)
-03 Mathematical standards and validation protocols (bounded gate passed)
-04 Extract and qualify existing technology (bounded gate passed)
-05 Persistent scientific archive and distributed processing (bounded gate passed; production storage not provisioned)
-06 Live observations and operational forecasts (bounded gate passed; continuous production feed not deployed)
-07 Historical stations, satellite records and reanalysis (bounded gate passed)
-08 Ocean, solar, cryosphere and paleoclimate (bounded gate passed; older workflow dependency regressions cleared)
-09 Interactive 3D Earth
-10 Timeline, atmospheric layers and playback
-11 International weather and climate model comparison
-12 Scientific workspace and custom calculations
-13 Independent global temperature reconstruction
-14 Measurement bias, urbanization and adjustments
-15 Natural and anthropogenic attribution experiments
-16 Historical forecasting and projection evaluation
-17 University study replication
-18 NeuralMesh and scoped Second Brain
-19 Security, performance and scientific qualification
-20 Netlify public web deployment and ongoing ingestion
+## Governing architecture
+The objective is an evidence-bound **general scientific simulation and rendering laboratory**, not a fixed Earth globe or an animated weather dashboard. The deterministic mathematical state, constraints, observations, simulation/scenario/forecast class and provenance are authoritative. Renderers are interchangeable consumers, not sources of scientific facts. "Render anything" means any supported **qualified** scientific state and geometry, extended by adapters; it is not a claim that every discipline, physical solver or source dataset is already supported.
 
-Do not advance past an acceptance gate by replacing unavailable inputs with synthetic observations. Synthetic fixtures must be explicitly labeled and restricted to tests.
+- **PossiblyEngine** owns candidate mathematical spaces, evidence constraints, identity and provenance; prefer its real published APIs over duplicating the solver. It is not automatically qualified for meteorological prediction.
+- **EarthObservatory** owns scientific source normalization, physics/domain calculations, model verification, archive receipts and simulation admissibility.
+- **Godot 4** owns interactive WebAssembly/3D scene navigation, mapped scalar fields and user controls.
+- **GodRender** owns high-fidelity offline rendering/export and independent production media QC; do not turn generated artistic output into scientific measurements.
+- **NeuralMesh** can schedule bounded authorized research/compute and project-scoped retrieval, not certify numerical correctness.
+- **Netlify / PlanetaryOverwatch** is the public interaction gateway. Persistent workers and storage are separately provisioned.
 
-Step 02 acceptance: retrieve bounded representative files, validate actual file formats and scientific metadata, document licenses and redistribution limits, record checksums, and map shared upstream datasets. Unavailable sources remain explicitly blocked.
+## Original scientific phases (01–20): preserve historical evidence
+01 International literature and dataset inventory — initial screening complete.
+02 Source accessibility, licensing and provenance — partial; user-deferred items remain open.
+03 Mathematical standards and numerical validation — bounded gate passed.
+04 Existing-technology interface patterns — bounded gate passed; live reuse outstanding.
+05 Durable archive and distributed processing — bounded gate passed; production storage not provisioned.
+06 Live observation/forecast ingestion — bounded gate passed; continuous service absent.
+07 Historical stations, satellites and reanalysis — bounded gate passed.
+08 Ocean, solar, cryosphere and paleoclimate — bounded gate passed.
+09 Native Godot interactive Earth — merged; final human visual acceptance outstanding.
+10 Netlify-ready Godot Web export, terrain and SST playback — merged; actual public simulation not independently verified.
+11 International model comparison — GFS/IFS scoped metadata; more providers and paired scores outstanding.
+12 Scientific calculations workspace — user-provided paired score tool merged; full scientific notebook outstanding.
+13 Independent global temperature reconstruction — qualified HadCRUT variant pilot only, not independent.
+14 Bias/urbanization adjustment study — limited shared-input sensitivity pilot, not a comprehensive audit.
+15 Natural and anthropogenic attribution — pending source-backed physical experiments.
+16 Historical model/forecast evaluation — scoring kernel built, paired historical samples pending.
+17 University/laboratory replication — nine studies indexed; independent replications pending.
+18 NeuralMesh and project-scoped Second Brain — contract-only, live link unqualified.
+19 Security/performance/scientific release — bounded CI, comprehensive production checks pending.
+20 Netlify public deployment and continuous ingestion — not verified.
+
+## Simulation fabric — next ten-item engineering batch (21–30)
+21. Inventory and pin actual PossiblyEngine, GodRender and NeuralMesh revision/interface capabilities; verify importability, rights and runtime prerequisites.
+22. Publish a versioned schema for admissible simulation requests and source evidence, with strict bounds and reject-by-default unsupported claims.
+23. Build project-scoped immutable simulation state/receipts with source SHA-256, solver revision, units, domain, period, parameters and output digests.
+24. Implement a narrow **actual real-source** exploratory numerical operation using qualified NOAA ERSST SST frames, explicitly a diffusion/sensitivity experiment, **not** a validated climate prediction or substitute for PossiblyEngine.
+25. Verify determinism, mass/mean conservation over masks where applicable, stability bounds, failure conditions, distinct scenario versus historical observation labels and replay integrity.
+26. Implement adapters that hand scientific state and coordinates to native Godot, and optionally invoke the actual pinned PossiblyEngine navigator in a separate provenance-labeled synthetic demonstration.
+27. Add a GodRender-compatible hashed renderer handoff manifest and offline rendering receipt interface; full GodRender media execution is a separate qualification gate.
+28. Specify distributed worker request/receipt schemas compatible with bounded authorized execution; no automatic GitHub job dispatch, cross-repo secrets or production simulation claims.
+29. Add a local project-scoped simulation library and deterministic replayer for qualified scenarios, separate from the scientific source archive and without exposing private archives to the public website.
+30. Qualify the whole batch with unit tests, pinned upstream bridge smoke tests where possible, Godot browser packaging, and a consolidated PR. Do not call production ready before a real user browser acceptance and deployment audit.
+
+## Acceptance rules
+Input data, theoretical physics, numerical scenario, model forecast, observation and illustration have separate labels. Do not manufacture inputs when a provider is unavailable. Record units, coordinate reference, time, digest, derivation, source rights and uncertainty or an explicit unknown. No engine runs just because the UI renders; no model skill from mismatched samples. Test fixtures are synthetic and always labeled. Do not claim universal physical predictive validity.
