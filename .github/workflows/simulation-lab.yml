@@ -1,0 +1,68 @@
+name: Step 31–40 simulation laboratory qualification
+on:
+  push:
+    branches: ['feature/simulation-lab-31-40']
+  pull_request:
+    paths:
+      - 'earthobs/experiments.py'
+      - 'earthobs/workers.py'
+      - 'scripts/run_experiments.py'
+      - 'tests/test_experiments.py'
+      - 'tests/test_workers.py'
+      - '.github/workflows/simulation-lab.yml'
+      - 'godot/**'
+      - 'web/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: simulation-lab-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -p 'test_experiments.py' -v
+      - run: python -m unittest discover -s tests -p 'test_workers.py' -v
+      - run: python -m unittest discover -s tests -p 'test_simulation.py' -v
+      - run: python -m compileall -q earthobs scripts
+  source-sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install netCDF4==1.7.2 numpy==2.2.6
+      - name: Execute source-qualified NOAA experiment suite
+        run: PYTHONPATH=. python -m scripts.run_experiments --month 2025-01 --output /tmp/earthobs-experiment
+      - name: Verify replay and publication manifest
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from earthobs.experiments import ExperimentLibrary
+          root=Path("/tmp/earthobs-experiment")
+          data=json.loads((root/"experiments.json").read_text())
+          assert data["classification"]=="numerical_experiment_not_forecast"
+          assert len(data["entries"])==3
+          assert len({e["output_sha256"] for e in data["entries"]})==3
+          with ExperimentLibrary(root/"private-library") as library:
+              for e in data["entries"]:
+                  scenario,receipt,summary=library.get(e["output_sha256"])
+                  assert summary["classification"]=="numerical_scenario_not_prediction"
+                  assert receipt["source_sha256"]==e["source_sha256"]
+          assert len(json.loads((root/"variants.json").read_text())["variants"])==3
+          print("Verified 3 real-data variants, immutable replay and publication manifest")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: experimental-simulation-summaries
+          path: |
+            /tmp/earthobs-experiment/experiments.json
+          retention-days: 7
