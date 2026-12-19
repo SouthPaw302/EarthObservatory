@@ -48,7 +48,7 @@ const {chromium}=require("playwright");
     await star.selectOption(next);
     await page.waitForFunction(expected=>document.getElementById("gaia-distance").textContent.endsWith(expected),next);
     await page.getByRole("button",{name:"Open Science Lab"}).tap();
-    await page.getByText(/positions at epoch 2016/).waitFor();
+    await page.locator("#navigator-evidence-values").filter({hasText:/positions at epoch 2016/}).waitFor();
     assert.equal(await page.locator("#research-workspace").isVisible(),true);
     await page.getByRole("button",{name:/Fornax A/}).tap();
     await page.locator("#navigator-status").filter({hasText:"RA 50.6737°"}).waitFor();
