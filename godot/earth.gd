@@ -78,8 +78,9 @@ func _ready() -> void:
 	label.text = load_terrain() + "\n" + load_sst() + "\n" + load_scenario() + "\nDrag to orbit • Scroll to zoom"
 	label.position = Vector2(16,16)
 	layer.add_child(label)
-	space = SpaceNavigator.new()
-	add_child(space)
+	if not OS.has_environment("GODRENDER_SCENE_CONFIG"):
+		space = SpaceNavigator.new()
+		add_child(space)
 	if OS.has_feature("web"):
 		label.visible = false
 		_setup_browser_bridge()
