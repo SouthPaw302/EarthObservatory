@@ -57,5 +57,6 @@
     ready=false; fallback.hidden=true; setReady(false,"Retrying Godot browser export");
     fallback.hidden=true; frame.src="/simulation/index.html?retry="+Date.now();
   });
+  fetch("/layers.json", {cache:"no-store"}).then(r=> { if(!r.ok) throw Error("No source manifest"); return r.json(); }).then(manifest=> { const layers=manifest.scientific_layers || {}; const ocean=layers.sst || {}; const terrain=layers.terrain || {}; byId("terrain-value").textContent=terrain.available?"Source bundle verified":"Not bundled"; byId("ocean-value").textContent=ocean.available?"Source bundle verified":"Not bundled"; if(ocean.available && /^\\d{4}-\\d{2}$/.test(String(ocean.period))) byId("period").textContent="Available SST month: "+ocean.period+" (single frame)"; }).catch(()=> { byId("period").textContent="No verified timeline manifest"; });
   // The time series UI is deliberately disabled until dated verified frames are distributed.
 })();
