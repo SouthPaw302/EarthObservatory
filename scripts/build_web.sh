@@ -27,6 +27,13 @@ if [ "${EARTHOBS_FETCH_SCIENCE:-1}" = "1" ]; then
   if PYTHONPATH=. python3 -m scripts.run_scenario --month 2025-01 --coefficient 0.12 --steps 8 --out /tmp/earthobs-scenario; then
     cp /tmp/earthobs-scenario/scenario.json godot/scenario.json
     cp /tmp/earthobs-scenario/receipt.json godot/scenario_receipt.json
+    if PYTHONPATH=. python3 -m scripts.run_experiments --month 2025-01 --output /tmp/earthobs-experiment; then
+      cp /tmp/earthobs-experiment/variants.json godot/variants.json
+      cp /tmp/earthobs-experiment/experiments.json web/experiments.json
+    else
+      rm -f godot/variants.json web/experiments.json
+      echo "WARNING: experiment presets unavailable"
+    fi
   else
     rm -f godot/scenario.json godot/scenario_receipt.json
     echo "WARNING: verified scenario unavailable; layer omitted"

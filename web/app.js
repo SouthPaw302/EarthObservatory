@@ -35,6 +35,13 @@
       send("grid", byId("grid").checked);
       send("atmosphere", byId("atmosphere").checked);
     }
+    if (m.name === "experiment_options") {
+      const opts=Array.isArray(m.value)?m.value:[];
+      const select=byId("experiment-preset");select.replaceChildren();
+      opts.forEach((p,i)=>{const option=document.createElement("option");option.value=String(i);option.textContent="Coefficient "+Number(p.coefficient).toFixed(2)+" · "+Number(p.steps)+" iterations";select.appendChild(option);});
+      select.disabled=!opts.length;
+      if(opts.length) byId("scenario-status").textContent=opts.length+" source-backed preset(s) ready (not forecast)";
+    }
     if (m.name === "periods") {
       periods = Array.isArray(m.value) ? m.value.filter(v => /^\\d{4}-\\d{2}$/.test(v)) : [];
       byId("timeline").disabled = periods.length < 2;
@@ -81,6 +88,7 @@
       slider.dispatchEvent(new Event("input"));
     },900);
   });
+  byId("experiment-preset").addEventListener("change",e=>{send("experiment",Number(e.target.value));byId("layer").value="scenario";byId("layer-help").textContent=help.scenario;});
   byId("retry").addEventListener("click", () => {
     if (playTimer) {clearInterval(playTimer);playTimer=null;byId("play").textContent="Play";}
     ready=false; fallback.hidden=true; setReady(false,"Retrying Godot browser export");

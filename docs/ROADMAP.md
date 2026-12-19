@@ -46,3 +46,17 @@ The objective is an evidence-bound **general scientific simulation and rendering
 
 ## Acceptance rules
 Input data, theoretical physics, numerical scenario, model forecast, observation and illustration have separate labels. Do not manufacture inputs when a provider is unavailable. Record units, coordinate reference, time, digest, derivation, source rights and uncertainty or an explicit unknown. No engine runs just because the UI renders; no model skill from mismatched samples. Test fixtures are synthetic and always labeled. Do not claim universal physical predictive validity.
+
+## Interactive simulation laboratory — batch 31–40
+31. Define bounded experiment presets and distinguish observation, scenario, prediction and generated illustration.
+32. Compute reproducible parameter sweeps on source-verified NOAA ERSST frames.
+33. Publish per-variant deterministic diagnostics and source provenance.
+34. Store private immutable scenarios in project-scoped SQLite with content-addressed objects.
+35. Verify saved object hashes and receipts on retrieval; reject corruption and tampering.
+36. Display multiple verified scenario variants through the native Godot 4 WebAssembly viewer.
+37. Produce renderer handoff and output proof without claiming a completed GodRender film.
+38. Define strict bounded job requests and validate scoped worker receipts; distributed execution separately gated.
+39. Publish browser-visible experiment summaries only; no private database or raw source redistribution.
+40. Qualify numerical tests, NOAA ingestion, Godot export and cross-repo adapters before consolidated merge.
+
+These bounded mathematical diffusion experiments are **not** physically validated ocean or climate forecasts.
