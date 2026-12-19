@@ -18,6 +18,7 @@
     byId("renderer-value").textContent = state ? "Godot 4 running" : "Not available";
     fallback.hidden = state;
     controls.forEach(button => button.disabled = !state);
+    studio("engine",state);
   };
   const send = (name, value) => {
     if (!ready || !frame.contentWindow) return;
@@ -64,6 +65,7 @@
       byId("timeline").value = "0";
       byId("period").textContent = periods.length ? periods[0] + " · verified monthly SST reconstruction" : "No verified SST sequence";
     }
+    if (m.name === "visual_reference") studio("visual-result",m.value);
     if (m.name === "live_experiment_result") {
       studio("result",m.value);
     }
@@ -115,6 +117,7 @@
     byId("experiment-preset").dispatchEvent(new Event("change"));
   });
   byId("experiment-preset").addEventListener("change",e=>{send("experiment",Number(e.target.value));byId("layer").value="scenario";byId("layer-help").textContent=help.scenario;});
+  window.addEventListener("earthobs:studio-visual-request",e=>send("visual_reference",e.detail));
   window.addEventListener("earthobs:studio-request",e=>{
     pausePlayback();
     send("live_experiment",e.detail);

@@ -32,6 +32,10 @@
         window.dispatchEvent(new CustomEvent("earthobs:show-experiment",{detail:entry.output_sha256}));
         viewer.scrollIntoView({block:"nearest"});
       });
+      if(window.EarthObsShared?.comparison(entry)){
+        const chart=add(actions,"button","View diagnostics");chart.type="button";
+        chart.addEventListener("click",()=>window.EarthObsShared.showComparison(entry));
+      }
       const save=add(actions,"button","Download result summary");save.type="button"; save.addEventListener("click",()=>exportRecord(entry));
       add(card,"small","").setAttribute("role","status");
     }

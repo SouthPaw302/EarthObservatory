@@ -11,3 +11,10 @@
 .studio-parameters input,.live-studio select{width:100%;min-height:44px}
 .live-studio button{min-height:44px}
 .live-studio [hidden]{display:none}
+
+.shared-chart{margin-top:1.15rem;padding:1rem;border:1px solid #477084;border-radius:.6rem}
+.shared-chart:focus-visible{outline:2px solid #73d6f0;outline-offset:3px}
+.shared-chart dd{margin:0 0 .6rem}
+.shared-chart meter{width:min(15rem,55%);vertical-align:middle}
+#chart-identity{overflow-wrap:anywhere}
+#visual-png{display:block;margin:.45rem 0;max-width:100%}

@@ -21,6 +21,8 @@ var live_result: Dictionary = {}
 var current_sst_index := 0
 var sst_months: Array = []
 var atmosphere_node: MeshInstance3D
+var reference_panel: PanelContainer
+var reference_texture: TextureRect
 
 static func geographic(lat: float, lon: float, radius: float = 1.0) -> Vector3:
 	var a := deg_to_rad(lat)
@@ -332,7 +334,7 @@ func _setup_browser_bridge() -> void:
 	var browser := JavaScriptBridge.get_interface("window")
 	browser_dispatch = JavaScriptBridge.create_callback(_browser_message)
 	browser.godotDispatch = browser_dispatch
-	JavaScriptBridge.eval("window.addEventListener('message', function(event) { if (event.origin !== location.origin || !event.data || event.data.source !== 'planetary-overwatch') return; window.godotDispatch(JSON.stringify(event.data)); });")
+	JavaScriptBridge.eval("window.addEventListener('message', function(event) { if (event.source !== window.parent || event.origin !== location.origin || !event.data || event.data.source !== 'planetary-overwatch') return; window.godotDispatch(JSON.stringify(event.data)); });")
 	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'ready'}, location.origin);")
 	_report_camera()
 	if not scenario_variants.is_empty():
@@ -349,6 +351,64 @@ func _setup_browser_bridge() -> void:
 
 func _post_experiment(name: String, value: Dictionary) -> void:
 	JavaScriptBridge.eval("window.parent.postMessage(" + JSON.stringify({"source":"earthobservatory-godot","name":name,"value":value}) + ",location.origin);")
+
+# Illustrations occupy a separate canvas panel; never touch the scientific scene.
+func _visual_reference(request: Variant) -> void:
+	if not request is Dictionary:
+		return
+	var id: Variant = request.get("id")
+	if not (id is int or id is float) or id < 1 or id > 2147483647 or float(id) != floorf(float(id)):
+		return
+	var state := "rejected"
+	if request.get("clear", false) == true:
+		if reference_panel != null:
+			reference_panel.hide()
+			reference_texture.texture = null
+		state = "cleared"
+	else:
+		var encoded: Variant = request.get("png")
+		if encoded is String and encoded.length() <= 1398104:
+			var data := Marshalls.base64_to_raw(encoded)
+			if _reference_header_valid(data):
+				var image := Image.new()
+				if image.load_png_from_buffer(data) == OK and image.get_width() <= 1024 and image.get_height() <= 1024:
+					_show_visual_reference(image)
+					state = "shown"
+	_post_experiment("visual_reference", {"id":id,"status":state})
+
+static func _reference_header_valid(data: PackedByteArray) -> bool:
+	if data.size() < 33 or data.size() > 1048576:
+		return false
+	var signature := PackedByteArray([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82])
+	if data.slice(0, 16) != signature:
+		return false
+	var w := (data[16] << 24) | (data[17] << 16) | (data[18] << 8) | data[19]
+	var h := (data[20] << 24) | (data[21] << 16) | (data[22] << 8) | data[23]
+	return w > 0 and h > 0 and w <= 1024 and h <= 1024
+
+func _show_visual_reference(image: Image) -> void:
+	if reference_panel == null:
+		var canvas := CanvasLayer.new()
+		add_child(canvas)
+		reference_panel = PanelContainer.new()
+		reference_panel.position = Vector2(12, 12)
+		reference_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		canvas.add_child(reference_panel)
+		var content := VBoxContainer.new()
+		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		reference_panel.add_child(content)
+		var title := Label.new()
+		title.text = "Illustration • not data"
+		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(title)
+		reference_texture = TextureRect.new()
+		reference_texture.custom_minimum_size = Vector2(140, 88)
+		reference_texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		reference_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		reference_texture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(reference_texture)
+	reference_texture.texture = ImageTexture.create_from_image(image)
+	reference_panel.show()
 
 func _run_live_experiment(request: Variant) -> void:
 	if not request is Dictionary or live_run_pending:
@@ -420,7 +480,7 @@ func _set_layer(layer_name: String) -> void:
 			_paint_sst(sst_series["frames"][current_sst_index]["values_c"])
 
 func _browser_message(arguments: Array) -> void:
-	if arguments.is_empty() or not arguments[0] is String:
+	if arguments.is_empty() or not arguments[0] is String or arguments[0].length() > 1400000:
 		return
 	var event = JSON.parse_string(arguments[0])
 	if not event is Dictionary:
@@ -447,6 +507,8 @@ func _browser_message(arguments: Array) -> void:
 					scenario_data = scenario_variants[index]
 					_set_layer("scenario")
 					JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'experiment_selected',value:" + JSON.stringify(scenario_ids[index]) + "},location.origin);")
+		"visual_reference":
+			_visual_reference(event.get("value"))
 		"live_experiment":
 			_run_live_experiment(event.get("value"))
 		"live_experiment_view":
