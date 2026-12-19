@@ -42,7 +42,14 @@ for name in ("terrain","sst_series","scenario"):
     path=root/(name+".json")
     if path.is_file():
         data=json.loads(path.read_text())
-        layers["sst" if name=="sst_series" else name]={"available":True,"source":data.get("dataset",data.get("source",data.get("source",{}).get("name") if isinstance(data.get("source"),dict) else ""))),"sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"periods":[f["month"] for f in data.get("frames",[])] if name=="sst_series" else [],"kind":"reconstruction" if name=="sst_series" else ("numerical_scenario_not_prediction" if name=="scenario" else "terrain")}
+        origin=data.get("dataset") or data.get("source")
+        if isinstance(origin,dict):
+            origin=origin.get("name","NOAA ERSST v5")
+        label="sst" if name=="sst_series" else name
+        layers[label]={"available":True,"source":origin,
+                       "sha256":hashlib.sha256(path.read_bytes()).hexdigest(),
+                       "periods":[f["month"] for f in data.get("frames",[])] if name=="sst_series" else [],
+                       "kind":"reconstruction" if name=="sst_series" else ("numerical_scenario_not_prediction" if name=="scenario" else "terrain")}
     else:
         layers["sst" if name=="sst_series" else name]={"available":False,"reason":"Verified source unavailable or not fetched"}
 pathlib.Path("web/layers.json").write_text(json.dumps({"scientific_layers":layers,"simulation_engine":"Godot 4.4.1","live_feed":False},sort_keys=True)+"\\n")
