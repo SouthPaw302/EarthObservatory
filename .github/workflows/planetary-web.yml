@@ -1,7 +1,7 @@
 name: PlanetaryOverwatch website and Godot browser qualification
 on:
   push:
-    branches: ['feature/planetary-overwatch-web-godot']
+    branches: ['feature/planetary-overwatch-web-godot', 'feature/research-workspace-11-20']
   pull_request:
     paths:
       - 'godot/**'
@@ -28,7 +28,7 @@ jobs:
         run: node --check web/app.js
       - name: Scientific manifest and comparison regression
         run: |
-          python3 -m unittest tests.test_comparison -v
+          python3 -m unittest discover -s tests -p 'test_comparison.py' -v
           PYTHONPATH=. python3 scripts/build_research.py
           node --check web/research.js
       - name: Build native Godot for browser
