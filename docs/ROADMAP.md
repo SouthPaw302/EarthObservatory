@@ -108,3 +108,17 @@ These bounded mathematical diffusion experiments are **not** physically validate
 78. Export the full reproducible comparison as JSON and the selected setting as CSV.
 79. Test rejection cases, pinned-source replay, exact January identity, responsive browser behavior without Godot, and regression with Godot.
 80. Deliver one consolidated PR and qualify its exact Netlify preview; production requires separate approval.
+
+## Virtual Navigator — batch 81–90
+81. Restore the existing PossiblyEngine Step 15 checkpoint by hash; do not start another ingestion campaign.
+82. Extract an attributed, bounded Gaia DR3 research sample; keep private archive and evidence objects off the public build.
+83. Make the 3D Navigator the entry point, with named Earth, Gaia and Roman destinations.
+84. Add animated Earth flights to named destinations or valid coordinates and clear date controls for available NOAA months.
+85. Improve Godot shading and camera motion without exaggerating what the sampled geometry can resolve.
+86. Render the Gaia sample as navigable 3D points in one consistent ICRS-to-Godot transform.
+87. Reuse PossiblyEngine's inverse-parallax sensitivity method and let the public try nearer, central and farther interpretations of one measured star.
+88. Point to the published Roman target in its measured sky direction and show the attributed source image as an observation, not a 3D reconstruction or a Gaia cross-match.
+89. Keep detailed methods, experiment controls, data provenance and exports in a dedicated Science Lab.
+90. Qualify native and browser destinations plus the existing Godot/NOAA/GodRender flows in one PR; verify the matching Netlify preview before any separate production approval.
+
+First proof is a bounded journey, not arbitrary historical Earth/weather coverage, a full-sky catalogue mirror, a Roman 3D model, or a planet-scale high-resolution terrain streaming system.

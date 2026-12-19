@@ -1,8 +1,12 @@
 extends Node3D
 
 const LiveDiffusion = preload("res://live_diffusion.gd")
+const SpaceNavigator = preload("res://navigator/space.gd")
+const GlobeShader = preload("res://navigator/globe.gdshader")
 
 var camera: Camera3D
+var space: Node3D
+var flight: Tween
 var yaw := 0.0
 var pitch := 0.0
 var distance := 3.5
@@ -37,9 +41,8 @@ func _ready() -> void:
 	sphere.radial_segments = 96
 	sphere.rings = 48
 	globe.mesh = sphere
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("#174568")
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var mat := ShaderMaterial.new()
+	mat.shader = GlobeShader
 	globe.material_override = mat
 	add_child(globe)
 	var grid := ImmediateMesh.new()
@@ -61,6 +64,11 @@ func _ready() -> void:
 	add_child(lines)
 	grid_node = lines
 	camera = Camera3D.new()
+	camera.cull_mask = 1
+	var globe_environment := Environment.new()
+	globe_environment.background_mode = Environment.BG_COLOR
+	globe_environment.background_color = Color("#080f20")
+	camera.environment = globe_environment
 	add_child(camera)
 	camera.current = true
 	update_camera()
@@ -70,6 +78,9 @@ func _ready() -> void:
 	label.text = load_terrain() + "\n" + load_sst() + "\n" + load_scenario() + "\nDrag to orbit • Scroll to zoom"
 	label.position = Vector2(16,16)
 	layer.add_child(label)
+	if not OS.has_environment("GODRENDER_SCENE_CONFIG"):
+		space = SpaceNavigator.new()
+		add_child(space)
 	if OS.has_feature("web"):
 		label.visible = false
 		_setup_browser_bridge()
@@ -124,6 +135,18 @@ func update_camera() -> void:
 		_report_camera()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if space != null and space.mode != "earth":
+		if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			space.orbit(-event.relative.x*0.004, event.relative.y*0.004)
+		if event is InputEventMouseButton and event.pressed:
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				space.zoom(0.9)
+			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				space.zoom(1.1)
+		return
+	if flight and flight.is_valid() and (event is InputEventMouseButton or
+			(event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))):
+		flight.kill()
 	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		yaw -= event.relative.x * 0.005
 		pitch = clampf(pitch + event.relative.y * 0.005, -1.5, 1.5)
@@ -297,10 +320,9 @@ func load_terrain() -> String:
 					coast.surface_add_vertex(crossings[1])
 					segments += 1
 	assert(count>20000 and segments>100)
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.vertex_color_use_as_albedo = true
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mat := ShaderMaterial.new()
+	mat.shader = GlobeShader
+	mat.set_shader_parameter("terrain_colors",true)
 	surface.set_material(mat)
 	var terrain := MeshInstance3D.new()
 	terrain.mesh = surface.commit()
@@ -348,6 +370,7 @@ func _setup_browser_bridge() -> void:
 	var has_scenario := not scenario_data.is_empty()
 	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'datasets',terrain:" + str(has_terrain).to_lower() + ",sst:" + str(has_sst).to_lower() + ",scenario:" + str(has_scenario).to_lower() + "}, location.origin);")
 	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'periods',value:" + JSON.stringify(sst_months) + "}, location.origin);")
+	_post_experiment("navigator_available",space.available())
 
 func _post_experiment(name: String, value: Dictionary) -> void:
 	JavaScriptBridge.eval("window.parent.postMessage(" + JSON.stringify({"source":"earthobservatory-godot","name":name,"value":value}) + ",location.origin);")
@@ -479,6 +502,42 @@ func _set_layer(layer_name: String) -> void:
 		elif layer_name == "sst" and not sst_series.is_empty() and current_sst_index < sst_series["frames"].size():
 			_paint_sst(sst_series["frames"][current_sst_index]["values_c"])
 
+func _flight_frame(state: Vector3) -> void:
+	yaw = state.x
+	pitch = state.y
+	distance = state.z
+	update_camera()
+
+func _fly_earth(request: Dictionary) -> void:
+	var lat: Variant = request.get("lat")
+	var lon: Variant = request.get("lon")
+	if not (lat is int or lat is float) or not (lon is int or lon is float):
+		return
+	if not is_finite(lat) or not is_finite(lon) or absf(lat) > 90 or absf(lon) > 180:
+		return
+	if flight and flight.is_valid():
+		flight.kill()
+	var start := Vector3(yaw,pitch,distance)
+	var end := Vector3(yaw + wrapf(deg_to_rad(lon+90)-yaw,-PI,PI), clampf(deg_to_rad(lat),-1.5,1.5),1.45)
+	if request.get("reduced") == true:
+		_flight_frame(end)
+	else:
+		flight = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		flight.tween_method(_flight_frame,start,end,1.15)
+	_post_experiment("navigator_place",{"lat":lat,"lon":lon})
+
+func _navigator(request: Variant) -> void:
+	if not request is Dictionary or request.get("destination") not in ["earth","gaia","roman"]:
+		return
+	var dest: String = request["destination"]
+	if flight and flight.is_valid():
+		flight.kill()
+	var result: Dictionary = space.travel_to(dest,request.get("reduced") == true)
+	if dest == "earth":
+		camera.make_current()
+		update_camera()
+	_post_experiment("navigator_arrival", result)
+
 func _browser_message(arguments: Array) -> void:
 	if arguments.is_empty() or not arguments[0] is String or arguments[0].length() > 1400000:
 		return
@@ -486,6 +545,18 @@ func _browser_message(arguments: Array) -> void:
 	if not event is Dictionary:
 		return
 	match str(event.get("name", "")):
+		"navigator":
+			_navigator(event.get("value"))
+		"navigator_place":
+			if space.mode == "earth" and event.get("value") is Dictionary:
+				_fly_earth(event["value"])
+		"navigator_sample":
+			var value: Variant = event.get("value")
+			# JSON parses browser numbers as floats. Accept only exact named samples.
+			if (value is int or value is float) and is_finite(float(value)) and absf(float(value)) <= 1.0 and float(value) == floorf(float(value)):
+				var sample: Dictionary = space.select_sample(int(value))
+				if not sample.is_empty():
+					_post_experiment("navigator_sample",sample)
 		"layer":
 			if event.get("value", "") in ["terrain", "sst", "grid", "scenario"]:
 				if event.get("value", "") == "scenario" and scenario_data.is_empty():
@@ -517,6 +588,18 @@ func _browser_message(arguments: Array) -> void:
 				_show_live_experiment(view.get("baseline") == true)
 
 		"camera":
+			if space.mode == "gaia":
+				match str(event.get("value", "")):
+					"left": space.orbit(0.16,0.0)
+					"right": space.orbit(-0.16,0.0)
+					"zoom_in": space.zoom(0.88)
+					"zoom_out": space.zoom(1.12)
+					"reset": _post_experiment("navigator_arrival",space.travel_to("gaia",true))
+				return
+			if space.mode != "earth":
+				return
+			if flight and flight.is_valid():
+				flight.kill()
 			match str(event.get("value", "")):
 				"left": yaw -= 0.15
 				"right": yaw += 0.15

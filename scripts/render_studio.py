@@ -46,9 +46,14 @@ def render(engine, science, series, out, replay=None):
         root=Path(tmp)
         project=root/"projects"/"earth-observatory"/"godot"
         project.mkdir(parents=True)
-        for name in ("project.godot","earth.tscn","earth.gd","live_diffusion.gd"):
-            shutil.copyfile(ROOT/"godot"/name,project/name)
-        scene_hashes={p.name:sha(p.read_bytes()) for p in project.iterdir()}
+        # Explicit scene dependency closure; the NOAA shot does not use Gaia data.
+        scene_files = ("project.godot", "earth.tscn", "earth.gd", "live_diffusion.gd",
+                       "navigator/space.gd", "navigator/globe.gdshader", "navigator/stars.gdshader")
+        for name in scene_files:
+            target = project / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / "godot" / name, target)
+        scene_hashes = {name: sha((project / name).read_bytes()) for name in scene_files}
         (project/"sst_series.json").write_bytes(canonical(coords))
         (root/"scenario.json").write_bytes(canonical(scenario))
         (root/"coordinates.json").write_bytes(canonical(coords))

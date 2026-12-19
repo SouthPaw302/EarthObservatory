@@ -7,7 +7,7 @@
   let scenarios = [];
   const digest=id=>typeof id==="string"&&/^[0-9a-f]{64}$/.test(id);
   const report=(id,message)=>{if(digest(id))window.dispatchEvent(new CustomEvent("earthobs:experiment-selection",{detail:{id,message}}));};
-  let periods = [], playTimer = null;
+  let periods = [], playTimer = null, destination = "earth";
   const studio = (name,detail)=>window.dispatchEvent(new CustomEvent("earthobs:studio-"+name,{detail}));
   const pausePlayback=()=>{if(playTimer){clearInterval(playTimer);playTimer=null;byId("play").textContent="Play";}};
   const controls = [...document.querySelectorAll("[data-cmd]")];
@@ -17,7 +17,7 @@
     byId("side-state").textContent = detail;
     byId("renderer-value").textContent = state ? "Godot 4 running" : "Not available";
     fallback.hidden = state;
-    controls.forEach(button => button.disabled = !state);
+    controls.forEach(button => button.disabled = !state || destination==="roman");
     studio("engine",state);
   };
   const send = (name, value) => {
@@ -59,12 +59,19 @@
     if (m.name === "periods") {
       periods = Array.isArray(m.value) ? m.value.filter(v => /^\d{4}-\d{2}$/.test(v)) : [];
       studio("months",periods);
+      studio("navigator-months",periods);
       byId("timeline").disabled = periods.length < 2;
       byId("play").disabled = periods.length < 2;
       byId("timeline").max = Math.max(periods.length-1,0);
       byId("timeline").value = "0";
       byId("period").textContent = periods.length ? periods[0] + " · verified monthly SST reconstruction" : "No verified SST sequence";
     }
+    if (m.name === "navigator_available") studio("navigator-available",m.value);
+    if (m.name === "navigator_arrival" && m.value?.status==="shown") {
+      destination=m.value.destination;
+      controls.forEach(button=>button.disabled=!ready||destination==="roman");
+    }
+    if (["navigator_arrival","navigator_place","navigator_sample"].includes(m.name)) studio(m.name.replaceAll("_","-"),m.value);
     if (m.name === "visual_reference") studio("visual-result",m.value);
     if (m.name === "live_experiment_result") {
       studio("result",m.value);
@@ -108,11 +115,23 @@
       slider.dispatchEvent(new Event("input"));
     },900);
   });
+  const returnToEarth=()=>{if(destination!=="earth")send("navigator",{destination:"earth",reduced:true});};
+  for(const [event,command] of [["destination","navigator"],["place","navigator_place"],["sample","navigator_sample"]]){
+    window.addEventListener("earthobs:navigate-"+event,e=>{pausePlayback();send(command,e.detail);});
+  }
+  window.addEventListener("earthobs:navigate-month",e=>{
+    const index=periods.indexOf(e.detail);
+    if(index<0||!ready)return;
+    returnToEarth();pausePlayback();
+    byId("timeline").value=String(index);
+    byId("timeline").dispatchEvent(new Event("input"));
+  });
   window.addEventListener("earthobs:show-experiment",e=>{
     if(!digest(e.detail))return;
     const index=scenarios.findIndex(option=>option.id===e.detail);
     if(!ready || index<0){report(e.detail,"This result is not bundled in the running Godot viewer.");return;}
     if(playTimer){clearInterval(playTimer);playTimer=null;byId("play").textContent="Play";}
+    returnToEarth();
     byId("experiment-preset").value=String(index);
     byId("experiment-preset").dispatchEvent(new Event("change"));
   });
@@ -120,6 +139,7 @@
   window.addEventListener("earthobs:studio-visual-request",e=>send("visual_reference",e.detail));
   window.addEventListener("earthobs:studio-request",e=>{
     pausePlayback();
+    returnToEarth();
     send("live_experiment",e.detail);
   });
   window.addEventListener("earthobs:studio-view",e=>{
@@ -139,6 +159,8 @@
     if (playTimer) {clearInterval(playTimer);playTimer=null;byId("play").textContent="Play";}
     scenarios=[]; byId("experiment-preset").disabled=true;
     studio("months",[]);
+    studio("navigator-months",[]);
+    destination="earth";
     ready=false; fallback.hidden=true; setReady(false,"Retrying Godot browser export");
     fallback.hidden=true; frame.src="/simulation/index.html?retry="+Date.now();
   });

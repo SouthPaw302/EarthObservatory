@@ -24,3 +24,31 @@
 #monthly-results h4{margin-top:0}
 #monthly-results code{overflow-wrap:anywhere}
 #monthly-comparison .experiment-actions{flex-wrap:wrap}
+
+/* Earth is an entry point, not the whole navigation shell. */
+.navigator-deck{background:radial-gradient(ellipse at 90% 0%,#174562 0%,#102336 45%,#0b1728 100%);border:1px solid #264659;border-radius:20px;padding:clamp(1rem,3vw,2rem);margin-bottom:1rem}
+.navigator-deck h2{font-size:clamp(1.7rem,4vw,2.8rem);line-height:1.03;margin:.5em 0 .3em;color:#f2f6f8}
+.navigator-deck>p{max-width:64ch}
+.nav-cap,.destinations,.trip-controls form,.trip-controls>div{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.nav-cap{justify-content:space-between}
+.destinations{align-items:stretch}
+.destinations button{flex:1 1 10rem;text-align:left;min-height:3.8rem;font-weight:700}
+.destinations small{display:block;font-weight:400;color:#aacee4;margin-top:.2em}
+.destinations button[aria-pressed=true],#gaia-trip button[aria-pressed=true]{border-color:#8ad8f0;background:#214761;color:white}
+#navigator-status{color:#b8e5f4;min-height:1.6em}
+.trip-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.15rem}
+.trip-controls[hidden],.roman-observation[hidden],#earth-tools[hidden]{display:none!important}
+.trip-controls label{font-size:.82rem;color:#c4d9e5}
+.trip-controls input{width:6rem}
+.trip-controls select{max-width:100%;width:auto}
+.trip-controls p{flex:1 0 100%;margin:.15rem 0}
+.navigator-workbench{grid-template-columns:minmax(0,1fr)}
+.navigator-workbench .scene{height:clamp(350px,63vh,730px);min-height:0}
+.navigator-workbench #earth-tools{padding:1rem 1.25rem}
+#earth-tools summary,.science-panel>summary{cursor:pointer;font-size:1.1rem;font-weight:700}
+.science-panel{background:#0b192a;border:1px solid #2a465b;border-radius:18px;padding:clamp(.9rem,2vw,1.6rem);margin:1.1rem 0}
+.science-panel>summary span{font-weight:400;color:#aec9d8;font-size:.9rem;margin-left:.6em}
+.roman-observation{background:#060a13;border:1px solid #34455e;border-radius:17px;margin:1rem 0;overflow:hidden}
+.roman-observation img{display:block;max-width:100%;height:auto;margin:auto}
+.roman-observation figcaption{color:#d5e3ed;padding:1rem}
+#scene[data-destination=roman]{height:clamp(220px,30vh,350px)}
