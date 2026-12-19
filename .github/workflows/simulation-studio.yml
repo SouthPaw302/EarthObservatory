@@ -14,7 +14,7 @@ permissions:
   contents: read
 jobs:
   studio:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.51.1 does not support the 26.04 image
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -28,6 +28,7 @@ jobs:
       - name: Test numerical and replay contracts
         run: python -m unittest discover -s tests -v
       - name: Run real NOAA scenarios on bounded CPU processes
+        id: science
         run: |
           python -m scripts.run_experiments --workers 3 --output "$RUNNER_TEMP/sweep"
           python -m scripts.run_experiments --workers 1 --output "$RUNNER_TEMP/serial"
@@ -36,6 +37,7 @@ jobs:
           cp "$RUNNER_TEMP/sweep/variants.json" godot/
           cp "$RUNNER_TEMP/sweep/experiments.json" web/
       - name: Build real Godot WebAssembly export
+        id: export
         env:
           EARTHOBS_FETCH_SCIENCE: '0'
         run: bash scripts/build_web.sh
@@ -53,12 +55,15 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
           EARTHOBS_TEST_URL=http://127.0.0.1:8765 node tests/studio-browser.cjs
       - uses: actions/checkout@v4
+        if: ${{ !cancelled() && steps.science.outcome == 'success' && steps.export.outcome == 'success' }}
         with:
           repository: SouthPaw302/GodRender
           ref: 794f891e87d560ffd22c67d5b6b879a8c5592407
           path: upstream-godrender
           persist-credentials: false
       - name: Execute GodRender and verify bound source and motion
+        id: render
+        if: ${{ !cancelled() && steps.science.outcome == 'success' && steps.export.outcome == 'success' }}
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb xauth ffmpeg
@@ -67,6 +72,7 @@ jobs:
           export PATH="$RUNNER_TEMP/bin:$PATH"
           python -m scripts.render_studio --godrender upstream-godrender --science "$RUNNER_TEMP/sweep" --series godot/sst_series.json --output "$RUNNER_TEMP/studio-proof"
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.render.outcome == 'success' }}
         with:
           name: earthobservatory-studio-proof
           path: |
