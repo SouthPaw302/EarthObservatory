@@ -20,12 +20,25 @@ if [ ! -f "$TEMPLATES/web_release.zip" ]; then
 fi
 # Only source-backed data can enter the browser scene. A failed provider download
 # leaves the corresponding Godot layer unavailable; it never generates stand-ins.
-if [ "${EARTHOBS_FETCH_SCIENCE:-0}" = "1" ]; then
+if [ "${EARTHOBS_FETCH_SCIENCE:-1}" = "1" ]; then
   python3 -m pip install --user netCDF4==1.7.2 numpy==2.2.6
   python3 scripts/globe_data.py || { echo "WARNING: verified SST unavailable; layer omitted"; rm -f godot/sst.json; }
   python3 scripts/globe_terrain.py || { echo "WARNING: terrain source unavailable; layer omitted"; rm -f godot/terrain.json; }
 fi
 mkdir -p web/simulation
+python3 - <<'PY'
+import json, pathlib, hashlib
+root=pathlib.Path("godot")
+layers={}
+for name in ("terrain","sst"):
+    path=root/(name+".json")
+    if path.is_file():
+        data=json.loads(path.read_text())
+        layers[name]={"available":True,"source":data.get("source"),"sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"period":data.get("month"),"kind":"reconstruction" if name=="sst" else "terrain"}
+    else:
+        layers[name]={"available":False,"reason":"Verified source unavailable or not fetched"}
+pathlib.Path("web/layers.json").write_text(json.dumps({"scientific_layers":layers,"simulation_engine":"Godot 4.4.1","live_feed":False},sort_keys=True)+"\\n")
+PY
 "$GODOT" --headless --path godot --editor --import --quit
 "$GODOT" --headless --path godot --export-release "Web" "$(pwd)/web/simulation/index.html"
 test -s web/simulation/index.html
