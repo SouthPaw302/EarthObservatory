@@ -163,6 +163,7 @@ func load_scenario() -> String:
 					scenario_variants.append(v)
 			if not scenario_variants.is_empty():
 				scenario_data = scenario_variants[0]
+				print("Source-backed scenario variants: ",scenario_variants.size())
 				return "Source-backed scenario variants: "+str(scenario_variants.size())+" (not a forecast)"
 	if not FileAccess.file_exists("res://scenario.json"):
 		return "Scenario absent — no extrapolated observations"
