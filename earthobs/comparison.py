@@ -66,9 +66,9 @@ def public_manifest():
                "15":"attribution experiments not qualified",
                "16":"historical forecast scoring not qualified",
                "17":"replication registry only; no replications claimed",
-               "18":"NeuralMesh connection not qualified",
+               "18":"NeuralMesh passed one scoped live test; no private memory or visitor job dispatch",
                "19":"local checks only; production security and browser acceptance pending",
-               "20":"Netlify continuous ingestion and production deployment not verified"},
+               "20":"public Netlify build verified for bundled data; continuous ingestion is not active"},
             "studies":studies,"hadcrut_pilot":hadcrut_verified_pilot()}
 
 def hadcrut_verified_pilot():

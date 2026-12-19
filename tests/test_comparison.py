@@ -10,6 +10,8 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(report["stations_in_sample"],4918)
         self.assertGreaterEqual(len(report["studies"]),9)
         self.assertEqual(report["research_gates"]["15"],"attribution experiments not qualified")
+        self.assertIn("no private memory or visitor job dispatch",report["research_gates"]["18"])
+        self.assertIn("continuous ingestion is not active",report["research_gates"]["20"])
     def test_model_origin_and_common_time(self):
         m=public_manifest()["models"]
         self.assertEqual(m["gfs"]["valid_utc"],m["ifs"]["valid_utc"])

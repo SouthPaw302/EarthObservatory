@@ -15,16 +15,17 @@ another project needs NeuralMesh inference.
 
 ## Prove one caller before enabling others
 
-1. Deployment owner: add `earth-observatory` with its own token digest to the
-   **existing** NeuralMesh project-key mapping, keeping the other entries. Store
+1. Deployment owner: configure the standalone Vercel Production variable
+   `NEURALMESH_PROJECT_KEY_EARTH_OBSERVATORY` with the project token digest,
+   without replacing the legacy mapping or other projects' entries. Store
    the raw token only as the EarthObservatory Actions secret
    `NEURALMESH_PROJECT_TOKEN`. Do not paste it into chat, Git, an issue, or a
    Netlify frontend variable. The owner can revoke only this caller's entry.
-2. Deploy the reviewed NeuralMesh main revision with that mapping. An
+2. Deploy the reviewed NeuralMesh main revision with that configuration. An
    unauthenticated 401 proves the route is protected; it does not prove this
    caller was provisioned. A successful authenticated health check must also
    identify stateless main and name the runner revision.
-3. Once this PR is reviewed and merged, run **EarthObservatory NeuralMesh project
+3. For a newly provisioned credential, run **EarthObservatory NeuralMesh project
    check** on main with the default `health` choice. It sends no runner job.
    Then choose `fixture` once to send a fixed synthetic conservation question.
    Alternatively run the commands below in an authorized server shell.
@@ -47,3 +48,5 @@ This fixture qualifies the connection and the returned inference on a known
 answer; it **does not** validate an ocean model or run EarthObservatory's solver
 remotely. The public Godot runner continues to compute locally. No automatic
 submission, user prompt, private data or production hosting is added.
+
+Production proof: [EarthObservatory receipt](https://github.com/SouthPaw302/EarthObservatory/actions/runs/50444285150/job/155647687596) and [NeuralMesh runner](https://github.com/SouthPaw302/NeuralMesh/actions/runs/50444331077). The fixed production revision returned `CONSERVED` with private memory disabled. No public submission or scientific forecast was tested.

@@ -20,7 +20,7 @@ The objective is an evidence-bound **general scientific simulation and rendering
 07 Historical stations, satellites and reanalysis — bounded gate passed.
 08 Ocean, solar, cryosphere and paleoclimate — bounded gate passed.
 09 Native Godot interactive Earth — merged; final human visual acceptance outstanding.
-10 Netlify-ready Godot Web export, terrain and SST playback — merged; actual public simulation not independently verified.
+10 Netlify Godot Web export, terrain and SST playback — verified on the public deployment for bounded use.
 11 International model comparison — GFS/IFS scoped metadata; more providers and paired scores outstanding.
 12 Scientific calculations workspace — user-provided paired score tool merged; full scientific notebook outstanding.
 13 Independent global temperature reconstruction — qualified HadCRUT variant pilot only, not independent.
@@ -28,9 +28,9 @@ The objective is an evidence-bound **general scientific simulation and rendering
 15 Natural and anthropogenic attribution — pending source-backed physical experiments.
 16 Historical model/forecast evaluation — scoring kernel built, paired historical samples pending.
 17 University/laboratory replication — nine studies indexed; independent replications pending.
-18 NeuralMesh and project-scoped Second Brain — contract-only, live link unqualified.
+18 NeuralMesh project connection — [stateless live inference passed](https://github.com/SouthPaw302/EarthObservatory/actions/runs/50444285150/job/155647687596); Second Brain access is disabled.
 19 Security/performance/scientific release — bounded CI, comprehensive production checks pending.
-20 Netlify public deployment and continuous ingestion — not verified.
+20 Netlify public deployment verified for bundled data; no continuous ingestion or live feed.
 
 ## Simulation fabric — next ten-item engineering batch (21–30)
 21. Inventory and pin actual PossiblyEngine, GodRender and NeuralMesh revision/interface capabilities; verify importability, rights and runtime prerequisites.
