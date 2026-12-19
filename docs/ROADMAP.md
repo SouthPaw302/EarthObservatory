@@ -60,3 +60,15 @@ Input data, theoretical physics, numerical scenario, model forecast, observation
 40. Qualify numerical tests, NOAA ingestion, Godot export and cross-repo adapters before consolidated merge.
 
 These bounded mathematical diffusion experiments are **not** physically validated ocean or climate forecasts.
+
+## Unified simulation studio — batch 41–50
+41. Select an existing source-bound experiment directly from its result card.
+42. Confirm that Godot loaded its exact bundled result identifier; distinguish unavailable presets.
+43. Compare each run with zero diffusion on the identical NOAA ocean mask.
+44. Export a portable JSON result summary; keep private state outside the public bundle.
+45. Run and reconcile independent bounded CPU tasks against serial digests.
+46. Render one EarthObservatory scenario via the pinned GodRender engine and exact Godot scene, with input and output receipts.
+47. Publish an exact build revision for deployment verification; omit unavailable NOAA layers.
+48. Exercise the interactive website, including exact scenario selection, and test the render and numerical contracts.
+49. Keep hosted NeuralMesh execution, additional physical solvers and production persistence behind separate authorization and qualification.
+50. Deliver one consolidated PR and verification evidence; separately verify the exact Netlify preview before production promotion.

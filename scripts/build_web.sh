@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 VERSION="4.4.1"
 GODOT="/tmp/earthobs-godot-$VERSION"
-TEMPLATES="$HOME/.local/share/godot/export_templates/$VERSION.stable"
+TEMPLATES="${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates/$VERSION.stable"
 if [ ! -x "$GODOT" ]; then
   curl --fail --location --retry 3 "https://github.com/godotengine/godot-builds/releases/download/$VERSION-stable/Godot_v$VERSION-stable_linux.x86_64.zip" --output /tmp/earthobs-godot.zip
   mkdir -p /tmp/earthobs-engine
@@ -12,15 +12,18 @@ if [ ! -x "$GODOT" ]; then
   cp "/tmp/earthobs-engine/Godot_v$VERSION-stable_linux.x86_64" "$GODOT"
   chmod +x "$GODOT"
 fi
-if [ ! -f "$TEMPLATES/web_release.zip" ]; then
+if [ ! -s "$TEMPLATES/web_nothreads_release.zip" ] || [ ! -s "$TEMPLATES/web_nothreads_debug.zip" ]; then
   curl --fail --location --retry 3 "https://github.com/godotengine/godot-builds/releases/download/$VERSION-stable/Godot_v$VERSION-stable_export_templates.tpz" --output /tmp/earthobs-templates.tpz
-  mkdir -p /tmp/earthobs-templates "$TEMPLATES"
-  unzip -qo /tmp/earthobs-templates.tpz -d /tmp/earthobs-templates
-  cp /tmp/earthobs-templates/templates/* "$TEMPLATES/"
+  mkdir -p "$TEMPLATES"
+  for template in web_nothreads_release.zip web_nothreads_debug.zip; do
+    unzip -p /tmp/earthobs-templates.tpz "templates/$template" > "$TEMPLATES/$template.tmp"
+    mv "$TEMPLATES/$template.tmp" "$TEMPLATES/$template"
+  done
 fi
 # Only source-backed data can enter the browser scene. A failed provider download
 # leaves the corresponding Godot layer unavailable; it never generates stand-ins.
 if [ "${EARTHOBS_FETCH_SCIENCE:-1}" = "1" ]; then
+  rm -f godot/sst_series.json godot/terrain.json godot/scenario.json godot/scenario_receipt.json godot/variants.json web/experiments.json
   python3 -m pip install --user netCDF4==1.7.2 numpy==2.2.6
   PYTHONPATH=. python3 scripts/globe_series.py || { echo "WARNING: verified SST sequence unavailable; omitted"; rm -f godot/sst_series.json; }
   PYTHONPATH=. python3 scripts/globe_terrain.py || { echo "WARNING: terrain source unavailable; layer omitted"; rm -f godot/terrain.json; }
@@ -42,8 +45,13 @@ fi
 mkdir -p web/simulation
 PYTHONPATH=. python3 scripts/build_research.py
 python3 - <<'PY'
-import json, pathlib, hashlib
+import json, pathlib, hashlib, os, re, subprocess
 root=pathlib.Path("godot")
+rev=os.environ.get("COMMIT_REF","")
+if not re.fullmatch("[0-9a-f]{40}",rev):
+    rev=subprocess.run(["git","rev-parse","HEAD"],capture_output=True,text=True).stdout.strip()
+rev=rev if re.fullmatch("[0-9a-f]{40}",rev) else None
+pathlib.Path("web/build-info.json").write_text(json.dumps({"revision":rev,"schema":"earthobs.web-build.v1"},sort_keys=True)+"\n")
 layers={}
 for name in ("terrain","sst_series","scenario"):
     path=root/(name+".json")

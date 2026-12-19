@@ -1,0 +1,76 @@
+name: EarthObservatory simulation studio
+on:
+  pull_request:
+    paths:
+      - 'earthobs/**'
+      - 'scripts/**'
+      - 'godot/**'
+      - 'web/**'
+      - 'tests/**'
+      - 'netlify.toml'
+      - '.github/workflows/simulation-studio.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install netCDF4==1.7.2 numpy==2.2.6 opencv-python-headless==4.12.0.88
+      - name: Test numerical and replay contracts
+        run: python -m unittest discover -s tests -v
+      - name: Run real NOAA scenarios on bounded CPU processes
+        run: |
+          python -m scripts.run_experiments --workers 3 --output "$RUNNER_TEMP/sweep"
+          python -m scripts.run_experiments --workers 1 --output "$RUNNER_TEMP/serial"
+          cmp "$RUNNER_TEMP/serial/variants.json" "$RUNNER_TEMP/sweep/variants.json"
+          python -m scripts.globe_series --month 2025-01
+          cp "$RUNNER_TEMP/sweep/variants.json" godot/
+          cp "$RUNNER_TEMP/sweep/experiments.json" web/
+      - name: Build real Godot WebAssembly export
+        env:
+          EARTHOBS_FETCH_SCIENCE: '0'
+        run: bash scripts/build_web.sh
+      - name: Verify the interactive browser entry point
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          python -m http.server --bind 127.0.0.1 --directory web 8765 > "$RUNNER_TEMP/web.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for attempt in {1..15}; do
+            curl --silent --fail http://127.0.0.1:8765/build-info.json && break
+            sleep 1
+          done
+          export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          EARTHOBS_TEST_URL=http://127.0.0.1:8765 node tests/studio-browser.cjs
+      - uses: actions/checkout@v4
+        with:
+          repository: SouthPaw302/GodRender
+          ref: 794f891e87d560ffd22c67d5b6b879a8c5592407
+          path: upstream-godrender
+          persist-credentials: false
+      - name: Execute GodRender and verify bound source and motion
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth ffmpeg
+          mkdir -p "$RUNNER_TEMP/bin"
+          ln -s /tmp/earthobs-godot-4.4.1 "$RUNNER_TEMP/bin/godot"
+          export PATH="$RUNNER_TEMP/bin:$PATH"
+          python -m scripts.render_studio --godrender upstream-godrender --science "$RUNNER_TEMP/sweep" --series godot/sst_series.json --output "$RUNNER_TEMP/studio-proof"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: earthobservatory-studio-proof
+          path: |
+            ${{ runner.temp }}/studio-proof/
+            ${{ runner.temp }}/sweep/execution.json
+            ${{ runner.temp }}/sweep/experiments.json
+          retention-days: 7
