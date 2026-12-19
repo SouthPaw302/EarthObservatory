@@ -26,6 +26,7 @@ if [ "${EARTHOBS_FETCH_SCIENCE:-1}" = "1" ]; then
   PYTHONPATH=. python3 scripts/globe_terrain.py || { echo "WARNING: terrain source unavailable; layer omitted"; rm -f godot/terrain.json; }
 fi
 mkdir -p web/simulation
+PYTHONPATH=. python3 scripts/build_research.py
 python3 - <<'PY'
 import json, pathlib, hashlib
 root=pathlib.Path("godot")
