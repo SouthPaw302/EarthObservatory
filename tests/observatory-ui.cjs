@@ -36,7 +36,7 @@ const {chromium}=require("playwright");
    await p.locator("#navigator-status").filter({hasText:"Descending to"}).waitFor();
    await p.locator("#scene-source summary").press("Enter");
    await p.locator("#scene-source-copy").filter({hasText:"NASA SRTM"}).waitFor();
-   await p.locator("#scene-extras summary").press("Enter");
+   await p.locator("#scene-extras > summary").press("Enter");
    const map=p.locator("#terrain-maps");
    const roads=map.getByRole("button",{name:"Roads & places"});
    await roads.scrollIntoViewIfNeeded();
