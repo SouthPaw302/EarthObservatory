@@ -1,27 +1,47 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081321">
-<title>Planetary Overwatch | Earth Observatory</title><meta name="description" content="Navigate Earth, nearby Gaia stars and a Roman telescope observation. Inspect the evidence in the Science Lab."><link rel="stylesheet" href="/style.css"><script src="/shared-views.js" defer></script><script src="/studio-controls.js" defer></script><script src="/app.js" defer></script><script src="/research.js" defer></script><script src="/experiment-lab.js" defer></script><script src="/monthly-comparison.js" defer></script><script src="/navigator.js" defer></script><script src="/station.js" defer></script><script src="/guide.mjs" type="module"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09151c">
+<title>Planetary Overwatch | Earth Observatory</title><meta name="description" content="Navigate Earth, nearby Gaia stars and a Roman telescope observation. Inspect the evidence in the Science Lab."><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/observatory.css"><script src="/shared-views.js" defer></script><script src="/studio-controls.js" defer></script><script src="/app.js" defer></script><script src="/research.js" defer></script><script src="/experiment-lab.js" defer></script><script src="/monthly-comparison.js" defer></script><script src="/navigator.js" defer></script><script src="/station.js" defer></script><script src="/guide.mjs" type="module"></script><script src="/observatory.js" defer></script><script type="module" src="/weather-layer.mjs"></script><script type="module" src="/terrain-maps.mjs"></script></head>
 <body><a class="skip" href="#main">Skip to observatory</a><div class="shell">
-<aside class="sidebar"><a class="brand" href="/"><span class="brand-icon">◎</span><span>PLANETARY<br><b>OVERWATCH</b></span></a><div class="menu-caption">WORKSPACE</div><nav aria-label="Main navigation"><a href="#navigator">◉ Explore</a><a href="#science-lab">◫ Science Lab</a></nav><div class="side-foot">VIRTUAL NAVIGATOR<br><span id="side-state">Browser engine status unknown</span></div></aside>
-<main id="main"><header class="page-head"><div><div class="eyebrow">EARTH &amp; SPACE EXPLORATION</div><h1>Planetary Overwatch</h1><p>Explore the world. Then leave it.</p></div><a class="github" href="https://github.com/SouthPaw302/EarthObservatory" target="_blank" rel="noopener">View source ↗</a></header>
+<header class="mast">
+  <a class="mast-brand" href="#navigator"><span class="mast-symbol" aria-hidden="true">◎</span><span>Planetary <strong>Overwatch</strong></span></a>
+  <nav aria-label="Main navigation"><a href="#navigator">Explore</a><a href="#weather-view" data-open-weather>Weather</a><a href="#field-guide">Field Guide</a></nav>
+  <a class="project-source" href="https://github.com/SouthPaw302/EarthObservatory" target="_blank" rel="noopener">View source</a>
+  <span id="side-state" hidden>Browser engine status unknown</span>
+</header>
+<main id="main">
 <section id="navigator" class="navigator-deck" aria-labelledby="navigator-title">
-  <div class="nav-cap"><span class="eyebrow">VIRTUAL NAVIGATOR</span><button type="button" id="open-science" aria-controls="science-lab">Open Science Lab</button></div>
-  <h2 id="navigator-title">Where do you want to go?</h2>
-  <p>Explore Earth from orbit, descend to a terrain tile, fly into a measured star field, or open a telescope observation.</p>
+  <header class="view-intro">
+    <div><span class="eyebrow">EARTH &amp; SPACE OBSERVATORY</span><h1 id="navigator-title">Explore the world</h1></div>
+    <button type="button" id="open-science" aria-controls="science-lab">Open Science Lab</button>
+  </header>
+  <div class="mode-switch" role="group" aria-label="Choose a view">
+    <button type="button" id="view-explore" aria-pressed="true" aria-controls="explore-view">Explore in 3D</button>
+    <button type="button" id="view-weather" aria-pressed="false" aria-controls="weather-view">Weather playback</button>
+  </div>
+  <div id="explore-view">
   <div class="destinations" role="group" aria-label="Choose a destination">
     <button type="button" data-destination="earth" aria-pressed="true">Earth <small>Planet &amp; oceans</small></button>
     <button type="button" data-destination="terrain" aria-pressed="false" disabled>Asheville terrain <small>Orbit to ground</small></button>
     <button type="button" data-destination="gaia" aria-pressed="false" disabled>Nearby stars <small>Gaia DR3</small></button>
     <button type="button" data-destination="roman" aria-pressed="false" disabled>Fornax A <small>Roman telescope</small></button>
   </div>
+
+<section class="workbench navigator-workbench" aria-label="3D visualization and controls">
+<div class="scene-card"><div class="card-top"><b id="scene-title">◉ EARTH VIEW</b><span id="engine-state" role="status" aria-live="polite">Checking browser export…</span></div><div class="scene" id="scene"><iframe id="godot-frame" title="Interactive Godot 4 Navigator" src="/simulation/index.html" loading="eager" allow="fullscreen"></iframe><div id="scene-fallback" class="fallback" hidden><div class="sphere-icon" aria-hidden="true"></div><h2>3D simulation not available</h2><p>The Godot browser export has not loaded. No scientific observations are being fabricated to replace it.</p><button id="retry" type="button">Retry renderer</button></div></div><div class="scene-foot"><div aria-label="Camera controls"><button type="button" data-cmd="left" title="Orbit left">↶</button><button type="button" data-cmd="right" title="Orbit right">↷</button><button type="button" data-cmd="zoom_in" title="Zoom in">＋</button><button type="button" data-cmd="zoom_out" title="Zoom out">－</button><button type="button" data-cmd="reset">Reset</button></div><span>Drag to look around · Scroll to zoom</span></div></div>
+<details id="earth-tools" class="inspector"><summary>Earth viewer tools <small>Layers and ocean playback</small></summary><h2>LAYERS</h2><label for="layer">Scientific layer</label><select id="layer"><option value="terrain">Elevation and coastlines</option><option value="sst">Sea-surface temperature</option><option value="grid">Geographic reference grid</option><option value="scenario" disabled>Numerical scenario — not forecast</option></select><p id="layer-help" class="hint">Terrain is derived from NOAA ETOPO1 samples when the verified bundle is loaded.</p><h2>OVERLAYS</h2><label class="check"><input type="checkbox" id="grid"> Latitude / longitude</label><label class="check"><input type="checkbox" id="atmosphere" checked> Atmosphere <small>(illustrative)</small></label><h2>TIME EXPLORER</h2><label for="timeline">Recorded period</label><input id="timeline" type="range" min="0" max="0" value="0" disabled><div class="time-line"><output id="period">No dated sequence available</output><button type="button" id="play" disabled>Play</button></div><p class="hint">Playback remains disabled until real dated frames have been verified. No synthetic interpolation is represented as a measurement.</p><h2>DATA STATUS</h2><dl><dt>Renderer</dt><dd id="renderer-value">Unverified</dd><dt>Terrain</dt><dd id="terrain-value">Unknown</dd><dt>Ocean layer</dt><dd id="ocean-value">Unknown</dd><dt>Ocean data</dt><dd>Historical, not live</dd><dt>Simulation</dt><dd id="scenario-status">No qualified scenario loaded</dd><dt>View center</dt><dd id="coordinates">0.0°N, 0.0°E</dd><dt>Zoom distance</dt><dd id="zoom-level">3.5 Earth radii</dd></dl></details></section>
+<figure id="roman-image" class="roman-observation" hidden>
+  <img id="roman-photo" alt="Roman telescope view of Fornax A and neighboring galaxy NGC 1317" width="1600" height="1057">
+  <figcaption>Fornax A · Roman WFI · 10 November 2026. Infrared filters mapped to visible color. Image: NASA, STScI, Caltech/IPAC. <a href="https://science.nasa.gov/asset/roman/fornax-a/">Observation, processing credits and deep zoom</a>.</figcaption>
+</figure>
+
   <p id="navigator-status" role="status">Waiting for the 3D viewer…</p>
   <div id="earth-trip" class="trip-controls">
     <form id="place-form"><label for="place">Fly to a region</label><select id="place" disabled><option value="florida">Florida coast</option><option value="andes">Central Andes</option><option value="japan">Japan</option></select><button type="submit" id="fly" disabled>Fly there</button></form>
-    <form id="coordinates-form"><label for="trip-lat">Latitude</label><input id="trip-lat" type="number" min="-90" max="90" step="any" required value="27.5" disabled><label for="trip-lon">Longitude</label><input id="trip-lon" type="number" min="-180" max="180" step="any" required value="-81.5" disabled><button type="submit" id="fly-coordinates" disabled>Go to coordinates</button></form>
+    <details class="coordinates-disclosure"><summary>Enter latitude and longitude</summary><form id="coordinates-form"><label for="trip-lat">Latitude</label><input id="trip-lat" type="number" min="-90" max="90" step="any" required value="27.5" disabled><label for="trip-lon">Longitude</label><input id="trip-lon" type="number" min="-180" max="180" step="any" required value="-81.5" disabled><button type="submit" id="fly-coordinates" disabled>Go to coordinates</button></form></details>
     <div><label for="trip-month">Ocean data month</label><select id="trip-month" disabled><option value="">Choose an available month</option></select></div>
     <p class="hint">Fly anywhere on the globe. Ocean data are shown only for available NOAA months; the terrain is not a historical reconstruction.</p>
   </div>
-  <div id="terrain-trip" class="trip-controls" hidden><p>Drag to orbit the tile, or use the camera buttons. <a href="https://doi.org/10.5067/MEaSUREs/SRTM/SRTMGL1.003">NASA SRTM elevation source</a>.</p></div>
+  <div id="terrain-trip" class="trip-controls" hidden><p>Drag to look around, or use the camera buttons. For roads and aerial imagery, open the map below. <a href="https://doi.org/10.5067/MEaSUREs/SRTM/SRTMGL1.003">NASA SRTM elevation source</a>.</p></div>
   <div id="gaia-trip" class="trip-controls" hidden>
     <label for="gaia-star">Select a measured star</label><select id="gaia-star"></select>
     <div role="group" aria-label="Choose a measured parallax alternative">
@@ -33,6 +53,25 @@
     <p class="hint">These are distance estimates for the same star, not three different stars. Only the selected marker moves; the surrounding Gaia sample stays fixed.</p>
   </div>
   <p id="roman-trip" class="hint" hidden>Godot points to the measured sky direction; the Roman image below is a flat observation, not a reconstructed galaxy.</p>
+<details id="scene-source" class="context-source">
+  <summary>What am I seeing?</summary>
+  <p id="scene-source-copy">Earth terrain and reconstructed sea-surface temperatures come from separate NOAA datasets.</p>
+  <a id="scene-source-link" href="https://www.ncei.noaa.gov/products/etopo-global-relief-model" target="_blank" rel="noopener">NOAA elevation source</a>
+</details>
+<details id="scene-extras" class="context-source" hidden>
+  <summary>Asheville maps and film</summary>
+  <section id="terrain-maps" aria-label="Asheville map overlays"></section>
+  <figure class="flight-film">
+    <figcaption><strong>Watch the Asheville flyover</strong><br>Six-second GodRender workprint. It uses the elevation model, with generated narration and score. The sound and lighting are illustrative.</figcaption>
+    <video controls playsinline preload="none" width="640" height="360" aria-label="Asheville flyover with captions">
+      <source src="/media/asheville-preview.mp4" type="video/mp4">
+      <track kind="captions" src="/media/asheville-preview.vtt" srclang="en" label="English">
+    </video>
+    <a href="https://github.com/SouthPaw302/EarthObservatory/actions/runs/50457619359">Original workprint and receipt</a>
+  </figure>
+</details>
+  </div>
+  <section id="weather-view" class="weather-panel" aria-label="Weather playback" hidden></section>
 </section>
 <section class="section" id="field-guide" aria-labelledby="guide-title">
 <h2 id="guide-title">Ask the Field Guide</h2>
@@ -54,13 +93,7 @@
 <ul id="station-values"></ul>
 <a href="https://aviationweather.gov/api/data/metar?ids=KAVL&amp;format=json" target="_blank" rel="noopener">NOAA METAR observation source</a>
 </section>
-<section class="workbench navigator-workbench" aria-label="3D visualization and controls">
-<div class="scene-card"><div class="card-top"><b id="scene-title">◉ EARTH VIEW</b><span id="engine-state" role="status" aria-live="polite">Checking browser export…</span></div><div class="scene" id="scene"><iframe id="godot-frame" title="Interactive Godot 4 Navigator" src="/simulation/index.html" loading="eager" allow="fullscreen"></iframe><div id="scene-fallback" class="fallback" hidden><div class="sphere-icon" aria-hidden="true"></div><h2>3D simulation not available</h2><p>The Godot browser export has not loaded. No scientific observations are being fabricated to replace it.</p><button id="retry" type="button">Retry renderer</button></div><span class="corner-label">GODOT 4 · REAL-TIME VIEW</span></div><div class="scene-foot"><div><button type="button" data-cmd="left" title="Orbit left">↶</button><button type="button" data-cmd="right" title="Orbit right">↷</button><button type="button" data-cmd="zoom_in" title="Zoom in">＋</button><button type="button" data-cmd="zoom_out" title="Zoom out">－</button><button type="button" data-cmd="reset">Reset</button></div><span>Drag to orbit · Scroll to zoom</span></div></div>
-<details id="earth-tools" class="inspector"><summary>Earth viewer tools</summary><h2>LAYERS</h2><label for="layer">Scientific layer</label><select id="layer"><option value="terrain">Elevation and coastlines</option><option value="sst">Sea-surface temperature</option><option value="grid">Geographic reference grid</option><option value="scenario" disabled>Numerical scenario — not forecast</option></select><p id="layer-help" class="hint">Terrain is derived from NOAA ETOPO1 samples when the verified bundle is loaded.</p><h2>OVERLAYS</h2><label class="check"><input type="checkbox" id="grid"> Latitude / longitude</label><label class="check"><input type="checkbox" id="atmosphere" checked> Atmosphere <small>(illustrative)</small></label><h2>TIME EXPLORER</h2><label for="timeline">Recorded period</label><input id="timeline" type="range" min="0" max="0" value="0" disabled><div class="time-line"><output id="period">No dated sequence available</output><button type="button" id="play" disabled>Play</button></div><p class="hint">Playback remains disabled until real dated frames have been verified. No synthetic interpolation is represented as a measurement.</p><h2>DATA STATUS</h2><dl><dt>Renderer</dt><dd id="renderer-value">Unverified</dd><dt>Terrain</dt><dd id="terrain-value">Unknown</dd><dt>Ocean layer</dt><dd id="ocean-value">Unknown</dd><dt>Live feed</dt><dd>Not connected</dd><dt>Simulation</dt><dd id="scenario-status">No qualified scenario loaded</dd><dt>View center</dt><dd id="coordinates">0.0°N, 0.0°E</dd><dt>Zoom distance</dt><dd id="zoom-level">3.5 Earth radii</dd></dl></details></section>
-<figure id="roman-image" class="roman-observation" hidden>
-  <img id="roman-photo" alt="Roman telescope view of Fornax A and neighboring galaxy NGC 1317" width="1600" height="1057">
-  <figcaption>Fornax A · Roman WFI · 10 November 2026. Infrared filters mapped to visible color. Image: NASA, STScI, Caltech/IPAC. <a href="https://science.nasa.gov/asset/roman/fornax-a/">Observation, processing credits and deep zoom</a>.</figcaption>
-</figure>
+
 <details id="science-lab" class="science-panel"><summary>Science Lab <span>Experiments, methods, and provenance</span></summary>
 <section id="navigator-evidence" class="section"><h2>Navigator evidence</h2>
 <p id="navigator-evidence-values">Earth terrain and ocean temperatures come from different NOAA datasets. Use the date control to view available reconstructed SST months.</p>
@@ -68,7 +101,7 @@
 <p class="hint">Gaia noncommercial research sample: ESA / Gaia / DPAC, CC BY-NC 3.0 IGO. Sampling, marker glow and camera movement are display choices. The uncertainty range is a one-standard-error sensitivity check, not a confidence interval or a claim about all possible configurations.</p>
 </section>
 <section class="section" id="run-science"><h2>Run a NOAA experiment</h2><label for="experiment-preset">Qualified scenario preset</label><select id="experiment-preset" disabled><option>No scenario variants bundled</option></select><p class="hint">Numerical sensitivity experiment using verified NOAA inputs; not a forecast.</p><details class="live-studio" open><summary>Run your own experiment</summary><form id="live-experiment"><fieldset id="live-experiment-options" disabled><label for="live-month">NOAA source month</label><select id="live-month" required></select><div class="studio-parameters"><label for="live-coefficient">Diffusion strength<input id="live-coefficient" type="number" min="0" max="0.24" step="0.01" value="0.12" required></label><label for="live-steps">Iterations<input id="live-steps" type="number" min="1" max="32" step="1" value="8" required></label></div><button type="submit">Run on globe</button></fieldset></form><p id="live-status" class="hint" role="status" aria-live="polite">Waiting for a verified NOAA frame in Godot.</p><div id="live-views" class="experiment-actions" hidden><button id="live-baseline" type="button">Original NOAA</button><button id="live-result" type="button">Experiment result</button><button id="live-save" type="button">Download run recipe</button></div><p class="hint">Runs in this browser. Numerical sensitivity only, not a forecast.</p></details></section>
-<section class="stats"><article><small>VISUAL ENGINE</small><strong>Godot 4</strong><span>Embedded web export</span></article><article><small>PRIMARY SURFACE</small><strong>Planetary terrain</strong><span>Elevation-derived geometry</span></article><article><small>RESEARCH METHOD</small><strong>Reproducible</strong><span>Observed ≠ forecast</span></article><article><small>RELEASE STATUS</small><strong>Development</strong><span>Production not qualified</span></article></section>
+<section class="stats"><article><small>VISUAL ENGINE</small><strong>Godot 4</strong><span>Embedded web export</span></article><article><small>PRIMARY SURFACE</small><strong>Planetary terrain</strong><span>Elevation-derived geometry</span></article><article><small>RESEARCH METHOD</small><strong>Reproducible</strong><span>Observed ≠ forecast</span></article><article><small>RELEASE STATUS</small><strong>Development</strong><span>Public research alpha</span></article></section>
 <section id="sources" class="section"><div class="eyebrow">SOURCE CATALOGUE</div><h2>Scientific layers, with provenance</h2><p>The visualization distinguishes actual observations, reconstructions, models and illustrative geometry. Data are shown only after qualified loading.</p><div class="tiles"><article><small>TERRAIN / BATHYMETRY</small><h3>NOAA ETOPO1</h3><p>Sampled terrain and derived shorelines. Relief is exaggerated for visibility.</p></article><article><small>RECONSTRUCTION</small><h3>NOAA ERSST v5</h3><p>Monthly sea surface temperature reconstruction; not a live ocean feed.</p></article><article><small>OBSERVATIONS</small><h3>Weather stations</h3><p>Bounded historical and recent station ingestion has been qualified; global coverage remains incomplete.</p></article><article><small>FORECAST / REANALYSIS</small><h3>International models</h3><p>Research ingestion exists; interactive comparison is still under development.</p></article></div><a class="source-link" href="https://github.com/SouthPaw302/EarthObservatory/blob/main/research/sources.tsv">Read registered sources ↗</a></section>
 <section id="experiment-library" class="section"><div class="eyebrow">SCIENTIFIC EXPERIMENTS / SOURCE-BOUND</div><h2>Simulation presets and result library</h2><p>These are reproducible numerical sensitivity experiments. They do not forecast ocean conditions. Experiment fields appear only when the NOAA source and each execution have passed their integrity checks.</p><div id="experiment-library-status" role="status" aria-live="polite">Checking qualified simulation results…</div><div id="experiment-library-grid" class="tiles research-cards"></div>
 <section id="experiment-chart" class="shared-chart" hidden aria-labelledby="chart-title" tabindex="-1"><h3 id="chart-title">Numerical comparison</h3><p id="chart-source"></p><dl id="chart-values"></dl><small id="chart-identity"></small><p class="hint">Changes from the zero-diffusion run, not forecast errors. Bars share a scale for this experiment only.</p></section></section>

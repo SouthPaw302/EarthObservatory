@@ -7,7 +7,16 @@
   const samples=[...document.querySelectorAll("[data-sample]")];
   const trip=$("trip-month"), science=$("science-lab"), status=$("navigator-status");
   const text=value=>{status.textContent=value;};
-  const evidence=value=>{$("navigator-evidence-values").textContent=value;};
+  const evidence=value=>{
+    $("navigator-evidence-values").textContent=value;
+    $("scene-source-copy").textContent=value;
+  };
+  const sceneSources={
+    earth:["NOAA elevation source","https://www.ncei.noaa.gov/products/etopo-global-relief-model"],
+    terrain:["NASA elevation source","https://doi.org/10.5067/MEaSUREs/SRTM/SRTMGL1.003"],
+    gaia:["ESA Gaia data release","https://gea.esac.esa.int/archive/documentation/GDR3/"],
+    roman:["NASA Roman observation","https://science.nasa.gov/asset/roman/fornax-a/"]
+  };
   const places={florida:[27.5,-81.5],andes:[-16.1,-69.5],japan:[36.2,138.3]};
   let available={},ready=false,dest="earth",pending=null,timer;
   function updateButtons(){
@@ -25,6 +34,12 @@
     $("gaia-trip").hidden=dest!=="gaia";$("roman-trip").hidden=dest!=="roman";$("roman-image").hidden=dest!=="roman";
     $("scene-title").textContent={earth:"◉ EARTH VIEW",terrain:"△ ASHEVILLE TERRAIN",gaia:"✦ NEARBY STARS",roman:"◇ ROMAN SKY DIRECTION"}[dest];
     $("scene").dataset.destination=dest;
+    const currentLink=$("scene-source-link");
+    [currentLink.textContent,currentLink.href]=sceneSources[dest];
+    const extras=$("scene-extras");
+    extras.hidden=dest!=="terrain";
+    if(extras.hidden){extras.open=false;extras.querySelector("video").pause();}
+
     updateButtons();
   }
   function openScience(focus=false){
