@@ -37,6 +37,17 @@ fetch("/research.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Resear
     const dl=item("dl",null,article);
     for(const [k,v] of [["Variable",m.variable+" ("+m.units+")"],["Grid",m.grid.join(" × ")],["Range",m.min_c+" to "+m.max_c+" °C"],["Valid",m.valid_utc],["Source digest",m.source_sha256.slice(0,16)+"…"],["Scope",m.availability]]){item("dt",k,dl);item("dd",v,dl);}
   }
+  const pilot=id("hadcrut-pilot");
+  if(data.hadcrut_pilot && Array.isArray(data.hadcrut_pilot.rows)){
+    pilot.replaceChildren();
+    item("p","HadCRUT5 analysis vs non-infilled annual global summaries. They share source observations; this is neither an independent reconstruction nor causal attribution.",pilot);
+    for(const row of data.hadcrut_pilot.rows){
+      const a=item("article",null,pilot);item("b",row.period,a);
+      item("p","Analysis trend: "+row.analysis.slope_c_per_decade+" °C/decade; non-infilled: "+row.noninfilled.slope_c_per_decade+" °C/decade. Difference: "+row.analysis_minus_noninfilled_c_per_decade+" °C/decade.",a);
+      item("small","HAC lag 3, conditional regression intervals only; not total observational uncertainty.",a);
+    }
+    const evidence=item("a","Read qualified pilot evidence",pilot);evidence.href=data.hadcrut_pilot.evidence_url;evidence.rel="noopener noreferrer";evidence.target="_blank";
+  }
   const registry=id("studies");
   for(const st of data.studies||[]){const entry=item("article",null,registry);const a=item("a",st.id+" · "+st.study,entry);if(/^https:\/\//.test(st.url)){a.href=st.url;a.rel="noopener noreferrer";a.target="_blank";}item("p",st.replication,entry);item("small","Current status: "+st.status,entry);}
   const gates=id("research-gates");

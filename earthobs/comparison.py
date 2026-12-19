@@ -69,4 +69,33 @@ def public_manifest():
                "18":"NeuralMesh connection not qualified",
                "19":"local checks only; production security and browser acceptance pending",
                "20":"Netlify continuous ingestion and production deployment not verified"},
-            "studies":studies}
+            "studies":studies,"hadcrut_pilot":hadcrut_verified_pilot()}
+
+def hadcrut_verified_pilot():
+    """Extract already qualified trend results from Step 03 closeout, not a new reconstruction."""
+    import re
+    record=(ROOT/"research/STEP03.md").read_text()
+    rows=[]
+    for line in record.splitlines():
+        if not re.match(r"^\\| (1901|1979)–2025 \\|",line):
+            continue
+        cols=[part.strip() for part in line.split("|")[1:-1]]
+        if len(cols)!=3:
+            raise ValueError("HadCRUT pilot table schema")
+        parsed=[]
+        for col in cols[1:]:
+            m=re.fullmatch(r"([0-9.]+) \\[([0-9.]+), ([0-9.]+)\\]",col)
+            if not m: raise ValueError("Malformed pilot interval")
+            slope,lo,hi=map(float,m.groups())
+            if not lo<=slope<=hi: raise ValueError("Inconsistent pilot interval")
+            parsed.append({"slope_c_per_decade":slope,"conditional_ci95":[lo,hi]})
+        rows.append({"period":cols[0],"analysis":parsed[0],"noninfilled":parsed[1],
+                     "analysis_minus_noninfilled_c_per_decade":round(parsed[0]["slope_c_per_decade"]-parsed[1]["slope_c_per_decade"],7)})
+    if len(rows)!=2:
+        raise ValueError("Missing verified HadCRUT closeout")
+    return {"kind":"shared-source conditional trend comparison",
+            "products":"HadCRUT5 5.2.0.0 analysis vs non-infilled",
+            "independent_reconstruction":False,"causal_attribution":False,
+            "baseline":"1961–1990","method":"OLS slope, HAC lag 3 approximate interval",
+            "evidence_url":"https://github.com/SouthPaw302/EarthObservatory/actions/runs/50175209377",
+            "scope":"annual global summary; not independent station reconstruction","rows":rows}
