@@ -135,3 +135,17 @@ First proof is a bounded journey, not arbitrary historical Earth/weather coverag
 98. Generate separate musical and narration stems on pinned GodRender CPU profiles; mix a review workprint.
 99. Qualify terrain mesh integrity, desktop/mobile interaction, and regressions. Use only public-source inputs in the qualification workflow; never include private archive files. Do not publish workprints in the deployed site without review.
 100. Deliver one PR and verify the exact preview; review media and approval before production.
+
+## Scene-first testing preview — batch 101–110
+101. Select a bounded official weather observation series with discoverable source and timestamp.
+102. Render that series in a separate weather globe view, distinct from the navigable 3D globe and the forecast/simulation classifications.
+103. Add user-started playback, timeline, pause on leaving the view, and explicit missing-data handling.
+104. Match official aerial imagery to the bounded Asheville location.
+105. Add a bounded, attributed OpenStreetMap roads and places layer.
+106. Expose imagery and map features in the Asheville scene's map tools without inventing 3D reconstruction.
+107. Give the scientific scene first claim on screen space; make current mode, destination and evidence discoverable.
+108. Expose the playable GodRender workprint, point-of-use sources, and the Field Guide's local-model status.
+109. Keep existing Godot, science and guide tests; add mobile/keyboard and end-to-end preview acceptance.
+110. Submit one verified preview for owner testing; no merge or production deployment without separate approval.
+
+[Owner test script and design evidence](PO_TEST_PLAN.md). Automated validation is not a human usability study.

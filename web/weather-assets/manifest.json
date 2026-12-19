@@ -1,0 +1,63 @@
+{
+  "schema": "earthobs.weather-archive.v1",
+  "layer": "GOES-East_ABI_GeoColor",
+  "provider": "NOAA/NESDIS/STAR via NASA GIBS",
+  "credit_url": "https://www.earthdata.nasa.gov/data/tools/worldview",
+  "archive": true,
+  "projection": {
+    "name": "Orthographic",
+    "center_lon_lat": [
+      -74,
+      10
+    ],
+    "source_bbox_wgs84": [
+      -160,
+      -70,
+      13,
+      75
+    ],
+    "source_dimensions": [
+      640,
+      536
+    ],
+    "sampling": "nearest"
+  },
+  "frames": [
+    {
+      "utc": "2026-12-18T15:00:00Z",
+      "source_url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=GOES-East_ABI_GeoColor&STYLES=&SRS=EPSG%3A4326&BBOX=-160%2C-70%2C13%2C75&WIDTH=640&HEIGHT=536&FORMAT=image%2Fjpeg&TIME=2026-12-18T15%3A00%3A00Z",
+      "source_sha256": "12bc6b6d6789be965022f22aa59a3031e594cabc42fa66bfd740e87363723203",
+      "src": "goes-1-d36646e4b1b6.webp",
+      "sha256": "d36646e4b1b69fd8f6a97c3c02a0a2795ea211bf988852873838918bca24705c",
+      "bytes": 97554,
+      "dimensions": [
+        544,
+        544
+      ]
+    },
+    {
+      "utc": "2026-12-18T15:20:00Z",
+      "source_url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=GOES-East_ABI_GeoColor&STYLES=&SRS=EPSG%3A4326&BBOX=-160%2C-70%2C13%2C75&WIDTH=640&HEIGHT=536&FORMAT=image%2Fjpeg&TIME=2026-12-18T15%3A20%3A00Z",
+      "source_sha256": "0eea3d8bd50dfca16a933c8ab7dc16ed61557aab805886592c5158a01688a5d1",
+      "src": "goes-2-c4dc5f604071.webp",
+      "sha256": "c4dc5f6040716d0fd60404afa06d46101ecf551e71d5f7e02f6660f815e1b2b4",
+      "bytes": 97662,
+      "dimensions": [
+        544,
+        544
+      ]
+    },
+    {
+      "utc": "2026-12-18T15:40:00Z",
+      "source_url": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=GOES-East_ABI_GeoColor&STYLES=&SRS=EPSG%3A4326&BBOX=-160%2C-70%2C13%2C75&WIDTH=640&HEIGHT=536&FORMAT=image%2Fjpeg&TIME=2026-12-18T15%3A40%3A00Z",
+      "source_sha256": "675c27ee0458f2eee1a5aff8ca8387abffcf827570ca1de89f6ce28ce1305e65",
+      "src": "goes-3-46f162a9d3cc.webp",
+      "sha256": "46f162a9d3ccdc2dc3be2e3f336bdd8ee177f4f9b93dbca0a62c9db57bb1976e",
+      "bytes": 97580,
+      "dimensions": [
+        544,
+        544
+      ]
+    }
+  ]
+}
