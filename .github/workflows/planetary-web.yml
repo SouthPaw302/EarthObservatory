@@ -49,6 +49,10 @@ jobs:
           for name in ("index.html","index.wasm","index.pck"):
               p=Path("web/simulation")/name
               assert p.is_file() and p.stat().st_size>100, p
+          import json
+          layer=json.loads(Path("web/layers.json").read_text())
+          assert layer["simulation_engine"]=="Godot 4.4.1"
+          assert "scientific_layers" in layer
           print("Verified Godot web export and embedded UI contract")
           PY
       - uses: actions/upload-artifact@v4

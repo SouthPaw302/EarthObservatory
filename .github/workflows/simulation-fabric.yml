@@ -1,0 +1,89 @@
+name: Step 21–30 simulation fabric acceptance
+on:
+  push:
+    branches: ['feature/simulation-fabric-21-30']
+    paths:
+      - 'earthobs/simulation.py'
+      - 'tests/test_simulation.py'
+      - 'scripts/run_scenario.py'
+      - 'scripts/render_handoff.py'
+      - 'scripts/qualify_upstream.py'
+      - '.github/workflows/simulation-fabric.yml'
+      - 'docs/ROADMAP.md'
+  pull_request:
+    paths:
+      - 'earthobs/simulation.py'
+      - 'tests/test_simulation.py'
+      - 'scripts/run_scenario.py'
+      - 'scripts/render_handoff.py'
+      - 'scripts/qualify_upstream.py'
+      - '.github/workflows/simulation-fabric.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: simulation-fabric-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run strict numerical contract and regression tests
+        run: python -m unittest discover -s tests -p 'test_simulation.py' -v
+      - name: Validate syntax
+        run: python -m compileall -q earthobs scripts
+  upstream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: SouthPaw302/PossiblyEngine
+          ref: e2a3d766ddd12b5a642504c4fa6406f8c7109dfa
+          path: pinned/possibly
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: SouthPaw302/GodRender
+          ref: 794f891e87d560ffd22c67d5b6b879a8c5592407
+          path: pinned/godrender
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned upstream numerical dependency
+        run: python -m pip install 'numpy==2.2.6'
+      - name: Qualify real engine adapters with synthetic fixture only
+        run: python -m scripts.qualify_upstream pinned/possibly pinned/godrender
+  real-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install netCDF4==1.7.2 numpy==2.2.6
+      - name: Fetch pinned original NOAA source and qualify scenario
+        run: PYTHONPATH=. python -m scripts.run_scenario --month 2025-01 --coefficient 0.12 --steps 8 --out /tmp/earth-scenario
+      - name: Stage scientific render contract
+        run: |
+          PYTHONPATH=. python -m scripts.render_handoff /tmp/earth-scenario/scenario.json /tmp/earth-scenario/receipt.json /tmp/earth-scenario/render
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('/tmp/earth-scenario/render/handoff.json')
+          d=json.loads(p.read_text())
+          assert d['render_status']=='unrendered'
+          assert d['scientific_class']=='numerical_scenario_not_prediction'
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: earth-scenario-science-evidence
+          path: /tmp/earth-scenario/
+          retention-days: 7

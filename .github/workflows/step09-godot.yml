@@ -24,6 +24,11 @@ jobs:
       - run: pip install netCDF4==1.7.2 numpy==2.2.6
       - run: PYTHONPATH=. python scripts/globe_series.py
       - run: python scripts/globe_terrain.py
+      - name: Reproduce qualified source-backed numerical scenario
+        run: |
+          PYTHONPATH=. python -m scripts.run_scenario --month 2025-01 --coefficient 0.12 --steps 8 --out /tmp/earthobs-scenario
+          cp /tmp/earthobs-scenario/scenario.json godot/scenario.json
+          cp /tmp/earthobs-scenario/receipt.json godot/scenario_receipt.json
       - name: Import and test
         run: |
           Godot_v4.4.1-stable_linux.x86_64 --headless --path godot --editor --import --quit

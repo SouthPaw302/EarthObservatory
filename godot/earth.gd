@@ -9,6 +9,8 @@ var terrain_node: MeshInstance3D
 var coast_node: MeshInstance3D
 var ocean_node: MultiMeshInstance3D
 var sst_series: Dictionary = {}
+var scenario_data: Dictionary = {}
+var current_sst_index := 0
 var sst_months: Array = []
 var atmosphere_node: MeshInstance3D
 
@@ -55,7 +57,7 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var label := Label.new()
-	label.text = load_terrain() + "\n" + load_sst() + "\nDrag to orbit • Scroll to zoom"
+	label.text = load_terrain() + "\n" + load_sst() + "\n" + load_scenario() + "\nDrag to orbit • Scroll to zoom"
 	label.position = Vector2(16,16)
 	layer.add_child(label)
 	if OS.has_feature("web"):
@@ -135,6 +137,7 @@ func _sst_color(value: float) -> Color:
 	return Color("#204bff").lerp(Color("#ff5420"), clampf((value + 3.0) / 38.0, 0.0, 1.0))
 
 func _set_sst_frame(index: int) -> void:
+	current_sst_index = index
 	if ocean_node == null or index < 0 or index >= sst_months.size():
 		return
 	var frame = sst_series["frames"][index]
@@ -149,6 +152,41 @@ func _set_sst_frame(index: int) -> void:
 	assert(n == mm.instance_count)
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'period',value:'" + str(sst_months[index]) + "'},location.origin);")
+
+func load_scenario() -> String:
+	if not FileAccess.file_exists("res://scenario.json"):
+		return "Scenario absent — no extrapolated observations"
+	var data = JSON.parse_string(FileAccess.get_file_as_string("res://scenario.json"))
+	if not data is Dictionary or data.get("schema") != "earthobs.scenario-result.v1":
+		return "Scenario schema rejected"
+	if data.get("classification") != "numerical_scenario_not_prediction":
+		return "Scenario classification rejected"
+	if data.get("result", {}).get("valid_cells") != 10988 or sst_series.is_empty():
+		return "Scenario grid unavailable"
+	var cells = data["result"].get("values_c", [])
+	if cells.size() != sst_series["latitudes"].size():
+		return "Scenario latitude dimensions rejected"
+	for row in cells:
+		if not row is Array or row.size() != sst_series["longitudes"].size():
+			return "Scenario longitude dimensions rejected"
+	scenario_data = data
+	print("NUMERICAL SCENARIO loaded; not a weather forecast")
+	return "NOAA-source constrained numerical experiment — NOT a forecast"
+
+func _paint_sst(values: Array) -> void:
+	if ocean_node == null:
+		return
+	var mm = ocean_node.multimesh
+	var n := 0
+	for row in values:
+		for value in row:
+			if value == null:
+				continue
+			if n >= mm.instance_count:
+				return
+			mm.set_instance_color(n, _sst_color(float(value)))
+			n += 1
+	assert(n == mm.instance_count)
 
 func load_terrain() -> String:
 	if not FileAccess.file_exists("res://terrain.json"):
@@ -241,7 +279,8 @@ func _setup_browser_bridge() -> void:
 	_report_camera()
 	var has_terrain := FileAccess.file_exists("res://terrain.json")
 	var has_sst := FileAccess.file_exists("res://sst_series.json")
-	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'datasets',terrain:" + str(has_terrain).to_lower() + ",sst:" + str(has_sst).to_lower() + "}, location.origin);")
+	var has_scenario := not scenario_data.is_empty()
+	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'datasets',terrain:" + str(has_terrain).to_lower() + ",sst:" + str(has_sst).to_lower() + ",scenario:" + str(has_scenario).to_lower() + "}, location.origin);")
 	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'periods',value:" + JSON.stringify(sst_months) + "}, location.origin);")
 
 func _set_layer(layer_name: String) -> void:
@@ -250,7 +289,11 @@ func _set_layer(layer_name: String) -> void:
 	if coast_node != null:
 		coast_node.visible = layer_name == "terrain"
 	if ocean_node != null:
-		ocean_node.visible = layer_name == "sst"
+		ocean_node.visible = layer_name in ["sst","scenario"]
+		if layer_name == "scenario" and not scenario_data.is_empty():
+			_paint_sst(scenario_data["result"]["values_c"])
+		elif layer_name == "sst" and not sst_series.is_empty() and current_sst_index < sst_series["frames"].size():
+			_paint_sst(sst_series["frames"][current_sst_index]["values_c"])
 
 func _browser_message(arguments: Array) -> void:
 	if arguments.is_empty() or not arguments[0] is String:
@@ -260,7 +303,9 @@ func _browser_message(arguments: Array) -> void:
 		return
 	match str(event.get("name", "")):
 		"layer":
-			if event.get("value", "") in ["terrain", "sst", "grid"]:
+			if event.get("value", "") in ["terrain", "sst", "grid", "scenario"]:
+				if event.get("value", "") == "scenario" and scenario_data.is_empty():
+					return
 				_set_layer(str(event["value"]))
 		"grid":
 			if grid_node != null:

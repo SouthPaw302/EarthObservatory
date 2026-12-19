@@ -46,6 +46,9 @@
     if (m.name === "period") byId("period").textContent = String(m.value) + " · NOAA ERSST v5";
     if (m.name === "camera") { const p=m; byId("coordinates").textContent=Number(p.lat).toFixed(1)+"° "+(p.lat>=0?"N":"S")+", "+Math.abs(Number(p.lon)).toFixed(1)+"°"+(p.lon>=0?"E":"W"); byId("zoom-level").textContent=Number(p.distance).toFixed(2)+" Earth radii"; }
     if (m.name === "datasets") {
+      const option=byId("layer").querySelector("option[value=scenario]");
+      if(option) option.disabled = !m.scenario;
+      byId("scenario-status").textContent = m.scenario ? "Source-backed experiment loaded (not forecast)" : "No qualified scenario loaded";
       byId("terrain-value").textContent = m.terrain ? "NOAA elevation loaded" : "Not loaded";
       byId("ocean-value").textContent = m.sst ? "NOAA reconstruction loaded" : "Not loaded";
     }
@@ -59,7 +62,8 @@
   const help={
     terrain:"Elevation-based terrain and coastline derived from NOAA ETOPO1, if the verified scientific bundle is available.",
     sst:"Sea-surface temperature reconstruction from NOAA ERSST v5, not a current ocean measurement.",
-    grid:"A coordinate reference grid; not a weather or climate measurement."
+    grid:"A coordinate reference grid; not a weather or climate measurement.",
+    scenario:"Source-backed mathematical diffusion experiment. This is NOT measured temperature, physical ocean forecasting or a climate prediction."
   };
   byId("layer").addEventListener("change", e => {byId("layer-help").textContent=help[e.target.value];send("layer",e.target.value);});
   for (const name of ["grid","atmosphere"]) byId(name).addEventListener("change",e=>send(name,e.target.checked));

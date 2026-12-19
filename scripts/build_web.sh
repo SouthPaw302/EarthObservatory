@@ -24,6 +24,13 @@ if [ "${EARTHOBS_FETCH_SCIENCE:-1}" = "1" ]; then
   python3 -m pip install --user netCDF4==1.7.2 numpy==2.2.6
   PYTHONPATH=. python3 scripts/globe_series.py || { echo "WARNING: verified SST sequence unavailable; omitted"; rm -f godot/sst_series.json; }
   PYTHONPATH=. python3 scripts/globe_terrain.py || { echo "WARNING: terrain source unavailable; layer omitted"; rm -f godot/terrain.json; }
+  if PYTHONPATH=. python3 -m scripts.run_scenario --month 2025-01 --coefficient 0.12 --steps 8 --out /tmp/earthobs-scenario; then
+    cp /tmp/earthobs-scenario/scenario.json godot/scenario.json
+    cp /tmp/earthobs-scenario/receipt.json godot/scenario_receipt.json
+  else
+    rm -f godot/scenario.json godot/scenario_receipt.json
+    echo "WARNING: verified scenario unavailable; layer omitted"
+  fi
 fi
 mkdir -p web/simulation
 PYTHONPATH=. python3 scripts/build_research.py
@@ -31,14 +38,21 @@ python3 - <<'PY'
 import json, pathlib, hashlib
 root=pathlib.Path("godot")
 layers={}
-for name in ("terrain","sst_series"):
+for name in ("terrain","sst_series","scenario"):
     path=root/(name+".json")
     if path.is_file():
         data=json.loads(path.read_text())
-        layers["sst" if name=="sst_series" else name]={"available":True,"source":data.get("dataset",data.get("source")),"sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"periods":[f["month"] for f in data.get("frames",[])] if name=="sst_series" else [],"kind":"reconstruction" if name=="sst_series" else "terrain"}
+        origin=data.get("dataset") or data.get("source")
+        if isinstance(origin,dict):
+            origin=origin.get("name","NOAA ERSST v5")
+        label="sst" if name=="sst_series" else name
+        layers[label]={"available":True,"source":origin,
+                       "sha256":hashlib.sha256(path.read_bytes()).hexdigest(),
+                       "periods":[f["month"] for f in data.get("frames",[])] if name=="sst_series" else [],
+                       "kind":"reconstruction" if name=="sst_series" else ("numerical_scenario_not_prediction" if name=="scenario" else "terrain")}
     else:
         layers["sst" if name=="sst_series" else name]={"available":False,"reason":"Verified source unavailable or not fetched"}
-pathlib.Path("web/layers.json").write_text(json.dumps({"scientific_layers":layers,"simulation_engine":"Godot 4.4.1","live_feed":False},sort_keys=True)+"\\n")
+pathlib.Path("web/layers.json").write_text(json.dumps({"scientific_layers":layers,"simulation_engine":"Godot 4.4.1","live_feed":False},sort_keys=True)+"\n")
 PY
 "$GODOT" --headless --path godot --editor --import --quit
 "$GODOT" --headless --path godot --export-release "Web" "$(pwd)/web/simulation/index.html"
