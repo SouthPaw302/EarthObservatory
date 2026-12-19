@@ -23,6 +23,7 @@ def main(possibly_root,godrender_root):
         from render.native_scene_inputs import prepare
         asset=scratch/"scene-data.json";asset.write_text(json.dumps({"source":"synthetic-bridge-smoke","schema":result["schema"]}))
         digest=hashlib.sha256(asset.read_bytes()).hexdigest()
+        (scratch/"godrender").mkdir()
         handoff,config,spatial=prepare({"godot_inputs":{"source":{"path":"scene-data.json","sha256":digest}},
                                 "godot_parameters":{"fixture_only":True}},
                                 scratch,scratch/"godrender")
