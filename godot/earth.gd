@@ -11,6 +11,9 @@ var ocean_node: MultiMeshInstance3D
 var sst_series: Dictionary = {}
 var scenario_data: Dictionary = {}
 var scenario_variants: Array = []
+var scenario_ids: Array = []
+var studio_movie := false
+var browser_dispatch: JavaScriptObject
 var current_sst_index := 0
 var sst_months: Array = []
 var atmosphere_node: MeshInstance3D
@@ -65,12 +68,48 @@ func _ready() -> void:
 		label.visible = false
 		_setup_browser_bridge()
 	_set_layer("terrain")
+	if OS.has_environment("GODRENDER_SCENE_CONFIG"):
+		_start_studio_movie(label)
 	if "--capture" in OS.get_cmdline_user_args():
 		await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("/tmp/earth.png")
 		get_tree().quit()
+
+func _start_studio_movie(label: Label) -> void:
+	var config = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("GODRENDER_SCENE_CONFIG")))
+	if not config is Dictionary or ocean_node == null:
+		get_tree().quit(2)
+		return
+	var source_path: String = config.get("paths", {}).get("source", "")
+	var coordinates_path: String = config.get("paths", {}).get("clean", "")
+	if (FileAccess.get_sha256(source_path) != config.get("hashes", {}).get("source", "")
+		or FileAccess.get_sha256("res://sst_series.json") != config.get("hashes", {}).get("clean", "")
+		or FileAccess.get_sha256(coordinates_path) != config.get("hashes", {}).get("clean", "")):
+		get_tree().quit(2)
+		return
+	var source = JSON.parse_string(FileAccess.get_file_as_string(source_path))
+	if not source is Dictionary or source.get("classification") != "numerical_scenario_not_prediction":
+		get_tree().quit(2)
+		return
+	scenario_data = source
+	_set_layer("scenario")
+	label.text = "NOAA ERSST v5 | " + str(source["source"]["month"]) + "\nNumerical sensitivity experiment · NOT a forecast"
+	distance = 2.3
+	update_camera()
+	var receipt := FileAccess.open(OS.get_environment("GODRENDER_SCENE_RECEIPT"), FileAccess.WRITE)
+	if receipt == null:
+		get_tree().quit(2)
+		return
+	receipt.store_string(JSON.stringify({"loaded_textures": config["hashes"], "parameters": config["parameters"]}))
+	receipt.close()
+	studio_movie = true
+
+func _process(delta: float) -> void:
+	if studio_movie:
+		yaw -= delta * 0.42
+		update_camera()
 
 func update_camera() -> void:
 	camera.position = distance * Vector3(cos(pitch)*sin(yaw), sin(pitch), cos(pitch)*cos(yaw))
@@ -158,9 +197,12 @@ func load_scenario() -> String:
 	if FileAccess.file_exists("res://variants.json"):
 		var bundle = JSON.parse_string(FileAccess.get_file_as_string("res://variants.json"))
 		if bundle is Dictionary and bundle.get("schema") == "earthobs.scenario-variants.v1" and bundle.get("variants",[]) is Array:
-			for v in bundle["variants"]:
+			for index in range(bundle["variants"].size()):
+				var v = bundle["variants"][index]
 				if v is Dictionary and v.get("classification") == "numerical_scenario_not_prediction" and v.get("result",{}).get("valid_cells") == 10988:
 					scenario_variants.append(v)
+					var ids: Array = bundle["ids"] if bundle.get("ids") is Array else []
+					scenario_ids.append(str(ids[index]) if index < ids.size() else "")
 			if not scenario_variants.is_empty():
 				scenario_data = scenario_variants[0]
 				print("Source-backed scenario variants: ",scenario_variants.size())
@@ -284,14 +326,16 @@ func load_terrain() -> String:
 # The browser controls send explicit commands, never scientific data values.
 func _setup_browser_bridge() -> void:
 	var browser := JavaScriptBridge.get_interface("window")
-	browser.godotDispatch = JavaScriptBridge.create_callback(_browser_message)
+	browser_dispatch = JavaScriptBridge.create_callback(_browser_message)
+	browser.godotDispatch = browser_dispatch
 	JavaScriptBridge.eval("window.addEventListener('message', function(event) { if (event.origin !== location.origin || !event.data || event.data.source !== 'planetary-overwatch') return; window.godotDispatch(JSON.stringify(event.data)); });")
 	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'ready'}, location.origin);")
 	_report_camera()
 	if not scenario_variants.is_empty():
 		var options := []
-		for v in scenario_variants:
-			options.append(v["request"]["parameters"])
+		for index in range(scenario_variants.size()):
+			var req: Dictionary = scenario_variants[index]["request"]
+			options.append({"coefficient": req["parameters"]["coefficient"], "steps": req["parameters"]["steps"], "id": scenario_ids[index]})
 		JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'experiment_options',value:" + JSON.stringify(options) + "},location.origin);")
 	var has_terrain := FileAccess.file_exists("res://terrain.json")
 	var has_sst := FileAccess.file_exists("res://sst_series.json")
@@ -338,6 +382,7 @@ func _browser_message(arguments: Array) -> void:
 				if index >= 0 and index < scenario_variants.size():
 					scenario_data = scenario_variants[index]
 					_set_layer("scenario")
+					JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'experiment_selected',value:" + JSON.stringify(scenario_ids[index]) + "},location.origin);")
 		"camera":
 			match str(event.get("value", "")):
 				"left": yaw -= 0.15

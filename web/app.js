@@ -4,6 +4,9 @@
   const frame = byId("godot-frame");
   const fallback = byId("scene-fallback");
   let ready = false, watchdog;
+  let scenarios = [];
+  const digest=id=>typeof id==="string"&&/^[0-9a-f]{64}$/.test(id);
+  const report=(id,message)=>{if(digest(id))window.dispatchEvent(new CustomEvent("earthobs:experiment-selection",{detail:{id,message}}));};
   let periods = [], playTimer = null;
   const controls = [...document.querySelectorAll("[data-cmd]")];
   const setReady = (state, detail) => {
@@ -37,13 +40,21 @@
     }
     if (m.name === "experiment_options") {
       const opts=Array.isArray(m.value)?m.value:[];
+      scenarios=opts;
       const select=byId("experiment-preset");select.replaceChildren();
       opts.forEach((p,i)=>{const option=document.createElement("option");option.value=String(i);option.textContent="Coefficient "+Number(p.coefficient).toFixed(2)+" · "+Number(p.steps)+" iterations";select.appendChild(option);});
       select.disabled=!opts.length;
       if(opts.length) byId("scenario-status").textContent=opts.length+" source-backed preset(s) ready (not forecast)";
     }
+    if (m.name === "experiment_selected" && digest(m.value)) {
+      const choice=scenarios.findIndex(item=>item.id===m.value);
+      if(choice<0)return;
+      byId("experiment-preset").value=String(choice);
+      byId("scenario-status").textContent="Godot loaded experiment "+m.value.slice(0,12)+" · not a forecast";
+      report(m.value,"Now shown on the globe.");
+    }
     if (m.name === "periods") {
-      periods = Array.isArray(m.value) ? m.value.filter(v => /^\\d{4}-\\d{2}$/.test(v)) : [];
+      periods = Array.isArray(m.value) ? m.value.filter(v => /^\d{4}-\d{2}$/.test(v)) : [];
       byId("timeline").disabled = periods.length < 2;
       byId("play").disabled = periods.length < 2;
       byId("timeline").max = Math.max(periods.length-1,0);
@@ -88,9 +99,18 @@
       slider.dispatchEvent(new Event("input"));
     },900);
   });
+  window.addEventListener("earthobs:show-experiment",e=>{
+    if(!digest(e.detail))return;
+    const index=scenarios.findIndex(option=>option.id===e.detail);
+    if(!ready || index<0){report(e.detail,"This result is not bundled in the running Godot viewer.");return;}
+    if(playTimer){clearInterval(playTimer);playTimer=null;byId("play").textContent="Play";}
+    byId("experiment-preset").value=String(index);
+    byId("experiment-preset").dispatchEvent(new Event("change"));
+  });
   byId("experiment-preset").addEventListener("change",e=>{send("experiment",Number(e.target.value));byId("layer").value="scenario";byId("layer-help").textContent=help.scenario;});
   byId("retry").addEventListener("click", () => {
     if (playTimer) {clearInterval(playTimer);playTimer=null;byId("play").textContent="Play";}
+    scenarios=[]; byId("experiment-preset").disabled=true;
     ready=false; fallback.hidden=true; setReady(false,"Retrying Godot browser export");
     fallback.hidden=true; frame.src="/simulation/index.html?retry="+Date.now();
   });
