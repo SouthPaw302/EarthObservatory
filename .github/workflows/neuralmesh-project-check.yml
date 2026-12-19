@@ -1,0 +1,66 @@
+name: EarthObservatory NeuralMesh project check
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/neuralmesh-project-check.yml'
+      - 'scripts/check_neuralmesh.py'
+      - 'tests/test_neuralmesh_check.py'
+      - 'vendor/neuralmesh/**'
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'Health does not dispatch; fixture submits one bounded synthetic job'
+        type: choice
+        options: ['health', 'fixture']
+        default: 'health'
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m unittest discover -s tests -p test_neuralmesh_check.py -v
+      - uses: actions/checkout@v4
+        with:
+          repository: SouthPaw302/NeuralMesh
+          ref: 60dd9beeb01c2d9212b7c6653e3649b70606d10f
+          persist-credentials: false
+          path: upstream-neuralmesh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify unmodified SDK and actual upstream stateless API contract
+        run: |
+          cmp vendor/neuralmesh/neuralmesh.py upstream-neuralmesh/sdk/neuralmesh.py
+          node --test upstream-neuralmesh/cloud/lib/project-connect.test.mjs
+  live:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify approved EarthObservatory project access
+        env:
+          NEURALMESH_PROJECT_TOKEN: ${{ secrets.NEURALMESH_PROJECT_TOKEN }}
+          OPERATION: ${{ inputs.operation }}
+        run: |
+          if [ "$OPERATION" = fixture ] && [ "$GITHUB_RUN_ATTEMPT" != 1 ]; then
+            echo "Do not re-dispatch a fixture by rerunning a workflow. Reconcile the earlier receipt first."
+            exit 1
+          fi
+          python -m scripts.check_neuralmesh "$OPERATION" --receipt "$RUNNER_TEMP/project-check.json"
+      - name: Preserve sanitized request or result
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: earthobservatory-neuralmesh-project-check
+          path: ${{ runner.temp }}/project-check.json
+          if-no-files-found: ignore
+          retention-days: 7
