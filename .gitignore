@@ -12,3 +12,6 @@ artifacts/
 *.sqlite*
 
 /web/monthly-comparison.json
+
+/web/guide-model/
+/web/guide-model.pending/

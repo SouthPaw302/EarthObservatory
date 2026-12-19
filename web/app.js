@@ -6,7 +6,7 @@
   let ready = false, watchdog;
   let scenarios = [];
   const digest=id=>typeof id==="string"&&/^[0-9a-f]{64}$/.test(id);
-  const report=(id,message)=>{if(digest(id))window.dispatchEvent(new CustomEvent("earthobs:experiment-selection",{detail:{id,message}}));};
+  const report=(id,message,confirmed=false)=>{if(digest(id))window.dispatchEvent(new CustomEvent("earthobs:experiment-selection",{detail:{id,message,confirmed}}));};
   let periods = [], playTimer = null, destination = "earth";
   const studio = (name,detail)=>window.dispatchEvent(new CustomEvent("earthobs:studio-"+name,{detail}));
   const pausePlayback=()=>{if(playTimer){clearInterval(playTimer);playTimer=null;byId("play").textContent="Play";}};
@@ -54,7 +54,7 @@
       if(choice<0)return;
       byId("experiment-preset").value=String(choice);
       byId("scenario-status").textContent="Godot loaded experiment "+m.value.slice(0,12)+" · not a forecast";
-      report(m.value,"Now shown on the globe.");
+      report(m.value,"Now shown on the globe.",true);
     }
     if (m.name === "periods") {
       periods = Array.isArray(m.value) ? m.value.filter(v => /^\d{4}-\d{2}$/.test(v)) : [];

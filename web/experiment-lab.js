@@ -2,6 +2,7 @@
 (() => {
   const status=document.getElementById("experiment-library-status");
   const grid=document.getElementById("experiment-library-grid");
+  let requestedId=null;
   const digest=d=>typeof d==="string"&&/^[0-9a-f]{64}$/.test(d);
   const add=(parent,tag,value)=>{const el=document.createElement(tag);el.textContent=String(value);parent.appendChild(el);return el;};
   const exportRecord=(entry)=>{
@@ -28,6 +29,7 @@
       const open=add(actions,"button","Show on globe"); open.type="button";open.dataset.scenarioId=entry.output_sha256;
       open.addEventListener("click",()=>{
         const viewer=document.getElementById("scenario-status");
+        requestedId=entry.output_sha256;
         card.querySelector("[role=status]").textContent="Request sent to the globe.";
         window.dispatchEvent(new CustomEvent("earthobs:show-experiment",{detail:entry.output_sha256}));
         viewer.scrollIntoView({block:"nearest"});
@@ -41,7 +43,15 @@
     }
     window.addEventListener("earthobs:experiment-selection",e=>{
       const control=grid.querySelector('[data-scenario-id="'+e.detail.id+'"]');
-      if(control)control.closest("article").querySelector("[role=status]").textContent=e.detail.message;
+      if(!control)return;
+      control.closest("article").querySelector("[role=status]").textContent=e.detail.message;
+      // A matching Godot receipt, not a chart button or timeout, binds this view.
+      const openChart=document.getElementById("experiment-chart");
+      if(e.detail.confirmed===true && (e.detail.id===requestedId || !openChart.hidden)){
+        requestedId=null;
+        const record=bundle.entries.find(entry=>entry.output_sha256===e.detail.id);
+        if(record)window.EarthObsShared?.showComparison(record,{focus:false});
+      } else if(!e.detail.confirmed && e.detail.id===requestedId)requestedId=null;
     });
   }).catch(e=>{grid.replaceChildren();status.textContent="Experiment results unavailable: "+e.message+". The viewer does not fabricate replacements.";});
 })();

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081321">
-<title>Planetary Overwatch | Earth Observatory</title><meta name="description" content="Navigate Earth, nearby Gaia stars and a Roman telescope observation. Inspect the evidence in the Science Lab."><link rel="stylesheet" href="/style.css"><script src="/shared-views.js" defer></script><script src="/studio-controls.js" defer></script><script src="/app.js" defer></script><script src="/research.js" defer></script><script src="/experiment-lab.js" defer></script><script src="/monthly-comparison.js" defer></script><script src="/navigator.js" defer></script></head>
+<title>Planetary Overwatch | Earth Observatory</title><meta name="description" content="Navigate Earth, nearby Gaia stars and a Roman telescope observation. Inspect the evidence in the Science Lab."><link rel="stylesheet" href="/style.css"><script src="/shared-views.js" defer></script><script src="/studio-controls.js" defer></script><script src="/app.js" defer></script><script src="/research.js" defer></script><script src="/experiment-lab.js" defer></script><script src="/monthly-comparison.js" defer></script><script src="/navigator.js" defer></script><script src="/station.js" defer></script><script src="/guide.mjs" type="module"></script></head>
 <body><a class="skip" href="#main">Skip to observatory</a><div class="shell">
 <aside class="sidebar"><a class="brand" href="/"><span class="brand-icon">◎</span><span>PLANETARY<br><b>OVERWATCH</b></span></a><div class="menu-caption">WORKSPACE</div><nav aria-label="Main navigation"><a href="#navigator">◉ Explore</a><a href="#science-lab">◫ Science Lab</a></nav><div class="side-foot">VIRTUAL NAVIGATOR<br><span id="side-state">Browser engine status unknown</span></div></aside>
 <main id="main"><header class="page-head"><div><div class="eyebrow">EARTH &amp; SPACE EXPLORATION</div><h1>Planetary Overwatch</h1><p>Explore the world. Then leave it.</p></div><a class="github" href="https://github.com/SouthPaw302/EarthObservatory" target="_blank" rel="noopener">View source ↗</a></header>
@@ -33,6 +33,26 @@
     <p class="hint">These are distance estimates for the same star, not three different stars. Only the selected marker moves; the surrounding Gaia sample stays fixed.</p>
   </div>
   <p id="roman-trip" class="hint" hidden>Godot points to the measured sky direction; the Roman image below is a flat observation, not a reconstructed galaxy.</p>
+</section>
+<section class="section" id="field-guide" aria-labelledby="guide-title">
+<h2 id="guide-title">Ask the Field Guide</h2>
+<p>Ask about the globe, ocean experiments, nearby stars, or Roman. Answers cite public project evidence. This is not a live weather assistant.</p>
+<form id="guide-form" class="experiment-actions">
+<label for="guide-question">Question</label>
+<input id="guide-question" name="question" placeholder="Why are there three distances for this star?" maxlength="240" required>
+<label><input id="guide-local" type="checkbox"> Use on-device MiniLM (downloads model assets once)</label>
+<button id="guide-submit" type="submit" disabled>Find answer</button>
+</form>
+<p id="guide-status" role="status">Loading public guide records…</p>
+<div id="guide-results" class="tiles research-cards"></div>
+</section>
+<section id="station-weather" class="section" aria-labelledby="station-title">
+<h2 id="station-title">Asheville airport weather</h2>
+<p>A single airport report from NOAA’s Aviation Weather Center. It is not a forecast, radar, or a measurement at the terrain tile.</p>
+<button id="station-refresh" type="button">Check station weather</button>
+<p id="station-status" role="status">No observation loaded.</p>
+<ul id="station-values"></ul>
+<a href="https://aviationweather.gov/api/data/metar?ids=KAVL&amp;format=json" target="_blank" rel="noopener">NOAA METAR observation source</a>
 </section>
 <section class="workbench navigator-workbench" aria-label="3D visualization and controls">
 <div class="scene-card"><div class="card-top"><b id="scene-title">◉ EARTH VIEW</b><span id="engine-state" role="status" aria-live="polite">Checking browser export…</span></div><div class="scene" id="scene"><iframe id="godot-frame" title="Interactive Godot 4 Navigator" src="/simulation/index.html" loading="eager" allow="fullscreen"></iframe><div id="scene-fallback" class="fallback" hidden><div class="sphere-icon" aria-hidden="true"></div><h2>3D simulation not available</h2><p>The Godot browser export has not loaded. No scientific observations are being fabricated to replace it.</p><button id="retry" type="button">Retry renderer</button></div><span class="corner-label">GODOT 4 · REAL-TIME VIEW</span></div><div class="scene-foot"><div><button type="button" data-cmd="left" title="Orbit left">↶</button><button type="button" data-cmd="right" title="Orbit right">↷</button><button type="button" data-cmd="zoom_in" title="Zoom in">＋</button><button type="button" data-cmd="zoom_out" title="Zoom out">－</button><button type="button" data-cmd="reset">Reset</button></div><span>Drag to orbit · Scroll to zoom</span></div></div>
