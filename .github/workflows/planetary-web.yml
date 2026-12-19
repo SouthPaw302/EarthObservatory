@@ -10,6 +10,9 @@ on:
       - '.github/workflows/planetary-web.yml'
       - 'netlify.toml'
   workflow_dispatch:
+concurrency:
+  group: planetary-web-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -24,6 +27,8 @@ jobs:
       - name: Validate website JavaScript
         run: node --check web/app.js
       - name: Build native Godot for browser
+        env:
+          EARTHOBS_FETCH_SCIENCE: '0' # scientific data qualified independently by step09-godot
         run: bash scripts/build_web.sh
       - name: Verify published output and browser bridge
         run: |
