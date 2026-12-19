@@ -53,7 +53,7 @@ const {chromium}=require("playwright");
     await page.getByRole("button",{name:/Fornax A/}).tap();
     await page.locator("#navigator-status").filter({hasText:"RA 50.6737°"}).waitFor();
     await page.waitForFunction(()=>document.querySelector("#roman-photo").naturalWidth>0);
-    await page.getByRole("button",{name:/Earth Planet/}).tap();
+    await page.getByRole("button",{name:/^Earth(?:\s+Planet\s*&\s*oceans)?$/}).tap();
     await page.locator("#navigator-status").filter({hasText:"Back at Earth"}).waitFor();
     assert.equal(await page.locator("#roman-image").isVisible(),false);
     console.log("PASS: real Godot Earth/Gaia canvases, measured-source alternatives, coordinate-linked Roman observation and isolated Science Lab");
