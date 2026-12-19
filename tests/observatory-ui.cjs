@@ -9,13 +9,14 @@ const {chromium}=require("playwright");
    await p.goto(url);
    await p.locator("#engine-state").filter({hasText:"Godot 4 connected"}).waitFor({timeout:90000});
    const compare=await p.evaluate(()=>({page:document.documentElement.scrollWidth,viewport:innerWidth,
-      scene:document.getElementById("scene").getBoundingClientRect().top,
-      guide:document.getElementById("field-guide").getBoundingClientRect().top,
+      scene:document.getElementById("scene").getBoundingClientRect().top+scrollY,
+      height:innerHeight,
+      guide:document.getElementById("field-guide").getBoundingClientRect().top+scrollY,
       action:document.getElementById("view-weather").getBoundingClientRect().height
    }));
    assert.ok(compare.page<=compare.viewport+1,"Viewport overflow");
    assert.ok(compare.scene<compare.guide,"Globe must precede the guide");
-   assert.ok(compare.scene<430,"Globe was pushed below the entry view");
+   assert.ok(compare.scene<compare.height*0.5,"Globe starts below the first half of the entry viewport: "+JSON.stringify(compare));
    assert.ok(compare.action>=44,"Weather action too small");
    assert.equal(await p.locator("#science-lab").getAttribute("open"),null,"Science Lab should be optional");
    await p.locator("#view-weather").press("Space");

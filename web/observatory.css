@@ -88,3 +88,12 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,su
   .view-intro h1{font-size:1.38rem}
   #open-science{font-size:.77rem;padding:.42rem .55rem}
 }
+/* Keep at least half of the entry viewport available to the viewer on phones.
+   Keep 44px targets; remove decorative lines rather than shrinking controls. */
+@media(max-width:660px){
+  .view-intro .eyebrow,.destinations small{display:none}
+  main{padding-top:.65rem}
+  .view-intro h1{margin:.2rem 0}
+  .mode-switch{padding:.3rem 0 .45rem}
+  .destinations button{line-height:1.15}
+}
