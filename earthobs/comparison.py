@@ -77,15 +77,16 @@ def hadcrut_verified_pilot():
     record=(ROOT/"research/STEP03.md").read_text()
     rows=[]
     for line in record.splitlines():
-        if not re.match(r"^\\| (1901|1979)–2025 \\|",line):
+        if not (line.strip().startswith("| 1901–2025 |") or line.strip().startswith("| 1979–2025 |")):
             continue
-        cols=[part.strip() for part in line.split("|")[1:-1]]
-        if len(cols)!=3:
-            raise ValueError("HadCRUT pilot table schema")
+        cols=[part.strip() for part in line.strip().strip("|").split("|")]
+        if len(cols) != 3:
+            raise ValueError("HadCRUT pilot table schema: "+repr(cols))
         parsed=[]
         for col in cols[1:]:
-            m=re.fullmatch(r"([0-9.]+) \\[([0-9.]+), ([0-9.]+)\\]",col)
-            if not m: raise ValueError("Malformed pilot interval")
+            m=re.fullmatch(r"([0-9.]+) \[([0-9.]+), ([0-9.]+)\]",col)
+            if not m:
+                raise ValueError("Malformed pilot interval: "+repr(col))
             slope,lo,hi=map(float,m.groups())
             if not lo<=slope<=hi: raise ValueError("Inconsistent pilot interval")
             parsed.append({"slope_c_per_decade":slope,"conditional_ci95":[lo,hi]})
