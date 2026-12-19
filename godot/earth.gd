@@ -8,6 +8,8 @@ var grid_node: MeshInstance3D
 var terrain_node: MeshInstance3D
 var coast_node: MeshInstance3D
 var ocean_node: MultiMeshInstance3D
+var sst_series: Dictionary = {}
+var sst_months: Array = []
 var atmosphere_node: MeshInstance3D
 
 static func geographic(lat: float, lon: float, radius: float = 1.0) -> Vector3:
@@ -86,10 +88,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		update_camera()
 
 func load_sst() -> String:
-	if not FileAccess.file_exists("res://sst.json"):
-		return "Geographic grid only — scientific data not loaded"
-	var data = JSON.parse_string(FileAccess.get_file_as_string("res://sst.json"))
-	assert(data is Dictionary and data["units"] == "degC")
+	if not FileAccess.file_exists("res://sst_series.json"):
+		return "NOAA SST history unavailable — no reconstruction frames loaded"
+	var data = JSON.parse_string(FileAccess.get_file_as_string("res://sst_series.json"))
+	if not data is Dictionary or data.get("units") != "degC":
+		return "NOAA SST format invalid"
+	if data.get("frames", []).is_empty():
+		return "NOAA SST sequence empty"
+	sst_series = data
+	sst_months.clear()
+	for frame in data["frames"]:
+		sst_months.append(frame["month"])
 	var mesh := SphereMesh.new()
 	mesh.radius = 0.009
 	mesh.height = 0.018
@@ -105,13 +114,14 @@ func load_sst() -> String:
 	mm.mesh = mesh
 	mm.instance_count = int(data["valid_cells"])
 	var n := 0
+	var frame = data["frames"][0]
 	for i in range(data["latitudes"].size()):
 		for j in range(data["longitudes"].size()):
-			var v = data["values_c"][i][j]
+			var v = frame["values_c"][i][j]
 			if v == null:
 				continue
-			mm.set_instance_transform(n, Transform3D(Basis.IDENTITY, geographic(data["latitudes"][i],data["longitudes"][j],1.012)))
-			mm.set_instance_color(n, Color("#204bff").lerp(Color("#ff5420"),clampf((float(v)+3.0)/38.0,0.0,1.0)))
+			mm.set_instance_transform(n, Transform3D(Basis.IDENTITY, geographic(float(data["latitudes"][i]),float(data["longitudes"][j]),1.012)))
+			mm.set_instance_color(n, _sst_color(float(v)))
 			n += 1
 	assert(n == mm.instance_count)
 	var overlay := MultiMeshInstance3D.new()
@@ -119,7 +129,26 @@ func load_sst() -> String:
 	add_child(overlay)
 	ocean_node = overlay
 	print("SST rendered instances: ",n)
-	return "NOAA ERSST v5 | "+str(data["month"])+" | reconstruction | °C\nBlue -3°C / red 35°C and above | missing cells omitted"
+	return "NOAA ERSST v5 | "+str(sst_months.size())+" qualified monthly reconstructions | °C"
+
+func _sst_color(value: float) -> Color:
+	return Color("#204bff").lerp(Color("#ff5420"), clampf((value + 3.0) / 38.0, 0.0, 1.0))
+
+func _set_sst_frame(index: int) -> void:
+	if ocean_node == null or index < 0 or index >= sst_months.size():
+		return
+	var frame = sst_series["frames"][index]
+	var mm := ocean_node.multimesh
+	var n := 0
+	for row in frame["values_c"]:
+		for value in row:
+			if value == null:
+				continue
+			mm.set_instance_color(n, _sst_color(float(value)))
+			n += 1
+	assert(n == mm.instance_count)
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'period',value:'" + str(sst_months[index]) + "'},location.origin);")
 
 func load_terrain() -> String:
 	if not FileAccess.file_exists("res://terrain.json"):
@@ -211,8 +240,9 @@ func _setup_browser_bridge() -> void:
 	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'ready'}, location.origin);")
 	_report_camera()
 	var has_terrain := FileAccess.file_exists("res://terrain.json")
-	var has_sst := FileAccess.file_exists("res://sst.json")
+	var has_sst := FileAccess.file_exists("res://sst_series.json")
 	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'datasets',terrain:" + str(has_terrain).to_lower() + ",sst:" + str(has_sst).to_lower() + "}, location.origin);")
+	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'periods',value:" + JSON.stringify(sst_months) + "}, location.origin);")
 
 func _set_layer(layer_name: String) -> void:
 	if terrain_node != null:
@@ -238,6 +268,9 @@ func _browser_message(arguments: Array) -> void:
 		"atmosphere":
 			if atmosphere_node != null:
 				atmosphere_node.visible = event.get("value", false) == true
+		"period":
+			if event.get("value") is float or event.get("value") is int:
+				_set_sst_frame(int(event["value"]))
 		"camera":
 			match str(event.get("value", "")):
 				"left": yaw -= 0.15
