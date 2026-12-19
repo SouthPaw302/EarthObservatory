@@ -22,8 +22,8 @@ fi
 # leaves the corresponding Godot layer unavailable; it never generates stand-ins.
 if [ "${EARTHOBS_FETCH_SCIENCE:-1}" = "1" ]; then
   python3 -m pip install --user netCDF4==1.7.2 numpy==2.2.6
-  python3 scripts/globe_data.py || { echo "WARNING: verified SST unavailable; layer omitted"; rm -f godot/sst.json; }
-  python3 scripts/globe_terrain.py || { echo "WARNING: terrain source unavailable; layer omitted"; rm -f godot/terrain.json; }
+  PYTHONPATH=. python3 scripts/globe_data.py || { echo "WARNING: verified SST unavailable; layer omitted"; rm -f godot/sst.json; }
+  PYTHONPATH=. python3 scripts/globe_terrain.py || { echo "WARNING: terrain source unavailable; layer omitted"; rm -f godot/terrain.json; }
 fi
 mkdir -p web/simulation
 python3 - <<'PY'
