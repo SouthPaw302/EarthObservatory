@@ -4,14 +4,16 @@ on:
     paths:
       - '.github/workflows/neuralmesh-project-check.yml'
       - 'scripts/check_neuralmesh.py'
+      - 'scripts/check_guide_runner.py'
+      - 'tests/test_guide_integrations.py'
       - 'tests/test_neuralmesh_check.py'
       - 'vendor/neuralmesh/**'
   workflow_dispatch:
     inputs:
       operation:
-        description: 'Health does not dispatch; fixture submits one bounded synthetic job'
+        description: 'Health does not dispatch; fixture and guide each submit one bounded check'
         type: choice
-        options: ['health', 'fixture']
+        options: ['health', 'fixture', 'guide']
         default: 'health'
 permissions:
   contents: read
@@ -51,11 +53,15 @@ jobs:
           NEURALMESH_PROJECT_TOKEN: ${{ secrets.NEURALMESH_PROJECT_TOKEN }}
           OPERATION: ${{ inputs.operation }}
         run: |
-          if [ "$OPERATION" = fixture ] && [ "$GITHUB_RUN_ATTEMPT" != 1 ]; then
+          if [ "$OPERATION" != health ] && [ "$GITHUB_RUN_ATTEMPT" != 1 ]; then
             echo "Do not re-dispatch a fixture by rerunning a workflow. Reconcile the earlier receipt first."
             exit 1
           fi
-          python -m scripts.check_neuralmesh "$OPERATION" --receipt "$RUNNER_TEMP/project-check.json"
+          if [ "$OPERATION" = guide ]; then
+            python -m scripts.check_guide_runner --receipt "$RUNNER_TEMP/project-check.json"
+          else
+            python -m scripts.check_neuralmesh "$OPERATION" --receipt "$RUNNER_TEMP/project-check.json"
+          fi
       - name: Preserve sanitized request or result
         uses: actions/upload-artifact@v4
         if: always()

@@ -4,7 +4,10 @@ const LiveDiffusion = preload("res://live_diffusion.gd")
 const SpaceNavigator = preload("res://navigator/space.gd")
 const GlobeShader = preload("res://navigator/globe.gdshader")
 
+const TerrainPilot = preload("res://navigator/terrain.gd")
+
 var camera: Camera3D
+var pilot: Node3D
 var space: Node3D
 var flight: Tween
 var yaw := 0.0
@@ -81,6 +84,8 @@ func _ready() -> void:
 	if not OS.has_environment("GODRENDER_SCENE_CONFIG"):
 		space = SpaceNavigator.new()
 		add_child(space)
+		pilot = TerrainPilot.new()
+		add_child(pilot)
 	if OS.has_feature("web"):
 		label.visible = false
 		_setup_browser_bridge()
@@ -96,6 +101,9 @@ func _ready() -> void:
 
 func _start_studio_movie(label: Label) -> void:
 	var config = JSON.parse_string(FileAccess.get_file_as_string(OS.get_environment("GODRENDER_SCENE_CONFIG")))
+	if config is Dictionary and config.get("parameters",{}).get("classification") == "terrain_visualization":
+		_start_terrain_movie(label,config)
+		return
 	if not config is Dictionary or ocean_node == null:
 		get_tree().quit(2)
 		return
@@ -123,6 +131,34 @@ func _start_studio_movie(label: Label) -> void:
 	receipt.close()
 	studio_movie = true
 
+func _start_terrain_movie(label: Label, config: Dictionary) -> void:
+	var source: String = config.get("paths",{}).get("source","")
+	var clean: String = config.get("paths",{}).get("clean","")
+	var hashes: Dictionary = config.get("hashes",{})
+	if (FileAccess.get_sha256(source) != hashes.get("source","")
+			or FileAccess.get_sha256("res://navigator/terrain/tile.json") != hashes.get("source","")
+			or FileAccess.get_sha256(clean) != hashes.get("clean","")
+			or FileAccess.get_sha256("res://navigator/terrain/near.glb.bin") != hashes.get("clean","")):
+		get_tree().quit(3)
+		return
+	pilot = TerrainPilot.new()
+	add_child(pilot)
+	if not pilot.available():
+		get_tree().quit(3)
+		return
+	label.hide()
+	yaw = -0.58
+	pitch = 0.35
+	distance = 3.1
+	update_camera()
+	_open_pilot(false)
+	var receipt := FileAccess.open(OS.get_environment("GODRENDER_SCENE_RECEIPT"),FileAccess.WRITE)
+	if receipt == null:
+		get_tree().quit(3)
+		return
+	receipt.store_string(JSON.stringify({"loaded_textures":hashes,"parameters":config["parameters"]}))
+	receipt.close()
+
 func _process(delta: float) -> void:
 	if studio_movie:
 		yaw -= delta * 0.42
@@ -135,6 +171,15 @@ func update_camera() -> void:
 		_report_camera()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if pilot != null and pilot.active:
+		if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			pilot.adjust(-event.relative.x * 0.006,1.0)
+		if event is InputEventMouseButton and event.pressed:
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				pilot.adjust(0.0,0.90)
+			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				pilot.adjust(0.0,1.10)
+		return
 	if space != null and space.mode != "earth":
 		if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 			space.orbit(-event.relative.x*0.004, event.relative.y*0.004)
@@ -370,7 +415,9 @@ func _setup_browser_bridge() -> void:
 	var has_scenario := not scenario_data.is_empty()
 	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'datasets',terrain:" + str(has_terrain).to_lower() + ",sst:" + str(has_sst).to_lower() + ",scenario:" + str(has_scenario).to_lower() + "}, location.origin);")
 	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'periods',value:" + JSON.stringify(sst_months) + "}, location.origin);")
-	_post_experiment("navigator_available",space.available())
+	var destinations: Dictionary = space.available()
+	destinations["terrain"] = pilot.available()
+	_post_experiment("navigator_available",destinations)
 
 func _post_experiment(name: String, value: Dictionary) -> void:
 	JavaScriptBridge.eval("window.parent.postMessage(" + JSON.stringify({"source":"earthobservatory-godot","name":name,"value":value}) + ",location.origin);")
@@ -526,12 +573,33 @@ func _fly_earth(request: Dictionary) -> void:
 		flight.tween_method(_flight_frame,start,end,1.15)
 	_post_experiment("navigator_place",{"lat":lat,"lon":lon})
 
+func _open_pilot(reduced: bool) -> void:
+	if not pilot.available():
+		return
+	_set_layer("terrain")
+	if reduced:
+		pilot.enter(true)
+	else:
+		# Approach the tile on the global model before switching geographic scale.
+		var target := Vector3(yaw + wrapf(deg_to_rad(7.445)-yaw,-PI,PI),deg_to_rad(35.595),1.2)
+		flight = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		flight.tween_method(_flight_frame,Vector3(yaw,pitch,distance),target,1.25)
+		flight.tween_callback(pilot.enter.bind(false))
+	if OS.has_feature("web"):
+		_post_experiment("navigator_arrival",{"destination":"terrain","status":"shown","tile":pilot.receipt})
+
 func _navigator(request: Variant) -> void:
-	if not request is Dictionary or request.get("destination") not in ["earth","gaia","roman"]:
+	if not request is Dictionary or request.get("destination") not in ["earth","gaia","roman","terrain"]:
 		return
 	var dest: String = request["destination"]
 	if flight and flight.is_valid():
 		flight.kill()
+	pilot.leave()
+	if dest == "terrain":
+		space.travel_to("earth",true)
+		camera.make_current()
+		_open_pilot(request.get("reduced") == true)
+		return
 	var result: Dictionary = space.travel_to(dest,request.get("reduced") == true)
 	if dest == "earth":
 		camera.make_current()
@@ -548,8 +616,14 @@ func _browser_message(arguments: Array) -> void:
 		"navigator":
 			_navigator(event.get("value"))
 		"navigator_place":
-			if space.mode == "earth" and event.get("value") is Dictionary:
+			if space.mode == "earth" and not pilot.active and event.get("value") is Dictionary:
 				_fly_earth(event["value"])
+		"navigator_star":
+			var target: Variant = event.get("value")
+			if target is Dictionary and target.get("id") is String:
+				var arrival: Dictionary = space.choose_star(target["id"],target.get("reduced") == true)
+				if not arrival.is_empty():
+					_post_experiment("navigator_arrival",arrival)
 		"navigator_sample":
 			var value: Variant = event.get("value")
 			# JSON parses browser numbers as floats. Accept only exact named samples.
@@ -588,6 +662,14 @@ func _browser_message(arguments: Array) -> void:
 				_show_live_experiment(view.get("baseline") == true)
 
 		"camera":
+			if pilot.active:
+				match str(event.get("value", "")):
+					"left": pilot.adjust(0.18,1.0)
+					"right": pilot.adjust(-0.18,1.0)
+					"zoom_in": pilot.adjust(0.0,0.86)
+					"zoom_out": pilot.adjust(0.0,1.16)
+					"reset": pilot.enter(true)
+				return
 			if space.mode == "gaia":
 				match str(event.get("value", "")):
 					"left": space.orbit(0.16,0.0)

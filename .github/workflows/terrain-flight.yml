@@ -1,0 +1,112 @@
+name: Navigator terrain flight and model audio
+on:
+  pull_request:
+    paths: ['media/terrain-flight/**','scripts/*flight*','.github/workflows/terrain-flight.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: terrain-flight-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  picture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: SouthPaw302/GodRender
+          ref: 794f891e87d560ffd22c67d5b6b879a8c5592407
+          path: upstream-godrender
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==2.2.6 opencv-python-headless==4.12.0.88
+      - name: Export Godot and test the source-backed mesh
+        env:
+          EARTHOBS_FETCH_SCIENCE: '0'
+        run: |
+          bash scripts/build_web.sh
+          timeout 45 /tmp/earthobs-godot-4.4.1 --headless --path godot --script res://test_terrain_flight.gd
+          timeout 45 /tmp/earthobs-godot-4.4.1 --headless --path godot --script res://test_navigator.gd
+      - name: Render the same tile and flight through GodRender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth ffmpeg
+          mkdir -p "$RUNNER_TEMP/bin"
+          ln -s /tmp/earthobs-godot-4.4.1 "$RUNNER_TEMP/bin/godot"
+          export PATH="$RUNNER_TEMP/bin:$PATH"
+          python -m scripts.render_terrain_flight --godrender upstream-godrender --out "$RUNNER_TEMP/terrain-picture"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: terrain-picture
+          path: ${{ runner.temp }}/terrain-picture
+          if-no-files-found: error
+          retention-days: 7
+  audio:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: [ace-step, qwen-tts]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: SouthPaw302/GodRender
+          ref: 794f891e87d560ffd22c67d5b6b879a8c5592407
+          path: upstream-godrender
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Generate and verify one stem using GodRender
+        run: timeout 52m bash scripts/flight_audio.sh upstream-godrender "${{ matrix.provider }}" "$RUNNER_TEMP/terrain-audio"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: terrain-${{ matrix.provider }}
+          path: ${{ runner.temp }}/terrain-audio
+          if-no-files-found: error
+          retention-days: 7
+  workprint:
+    needs: [picture, audio]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: terrain-*
+          path: inputs
+      - name: Install the workprint encoder if absent
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | head -n 1
+      - name: Mix technically verified sources as a review candidate
+        run: |
+          mkdir workprint
+          ffmpeg -v error -i inputs/terrain-picture/asheville-flight.mp4 -i inputs/terrain-ace-step/stem.wav -i inputs/terrain-qwen-tts/stem.wav \
+            -filter_complex '[1:a]volume=-20dB,afade=t=out:st=5:d=1[m];[2:a]volume=-7dB,adelay=200:all=1[n];[m][n]amix=inputs=2:normalize=0,alimiter=limit=0.8[out]' \
+            -map 0:v -map '[out]' -t 6 -c:v copy -c:a aac -movflags +faststart workprint/flight-review.mp4
+          ffmpeg -v error -xerror -i workprint/flight-review.mp4 -f null -
+          cp inputs/terrain-picture/asheville-flight.png workprint/
+          cp inputs/terrain-picture/flight-render.json workprint/
+          cp inputs/terrain-ace-step/receipt.json workprint/score-receipt.json
+          cp inputs/terrain-qwen-tts/receipt.json workprint/narration-receipt.json
+          (cd workprint && sha256sum -- *.mp4 *.png *.json > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: terrain-flight-review
+          path: workprint/
+          if-no-files-found: error
+          retention-days: 7

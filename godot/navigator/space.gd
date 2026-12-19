@@ -126,7 +126,28 @@ func _focus_point(sample: int) -> Vector3:
 	return direction(focus[1],focus[2])*distance_pc(focus[3],focus[4],sample)*PC_TO_SCENE
 
 func available() -> Dictionary:
-	return {"gaia": not focus.is_empty(), "roman":true}
+	var stars_for_picker := []
+	for star in data.get("stars",[]):
+		stars_for_picker.append(star[0])
+	return {"gaia": not focus.is_empty(), "roman":true,"star_ids":stars_for_picker}
+
+func choose_star(id: String, reduced: bool) -> Dictionary:
+	if mode != "gaia" or id.length() > 22:
+		return {}
+	for row in data.get("stars",[]):
+		if row[0] == id:
+			focus = row
+			var path := ImmediateMesh.new()
+			var shade := StandardMaterial3D.new()
+			shade.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			shade.albedo_color = Color("#ffc779")
+			path.surface_begin(Mesh.PRIMITIVE_LINES,shade)
+			path.surface_add_vertex(_focus_point(-1))
+			path.surface_add_vertex(_focus_point(1))
+			path.surface_end()
+			evidence.mesh = path
+			return travel_to("gaia",reduced)
+	return {}
 
 func travel_to(dest: String, reduced: bool) -> Dictionary:
 	if dest == "gaia" and focus.is_empty():

@@ -48,7 +48,8 @@ def render(engine, science, series, out, replay=None):
         project.mkdir(parents=True)
         # Explicit scene dependency closure; the NOAA shot does not use Gaia data.
         scene_files = ("project.godot", "earth.tscn", "earth.gd", "live_diffusion.gd",
-                       "navigator/space.gd", "navigator/globe.gdshader", "navigator/stars.gdshader")
+                       "navigator/space.gd", "navigator/globe.gdshader", "navigator/stars.gdshader",
+                       "navigator/terrain.gd")
         for name in scene_files:
             target = project / name
             target.parent.mkdir(parents=True, exist_ok=True)

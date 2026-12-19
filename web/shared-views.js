@@ -13,7 +13,7 @@
        c.paired_cells<1||c.paired_cells!==entry.valid_cells)return null;
     return c;
   }
-  function showComparison(entry) {
+  function showComparison(entry,{focus=true}={}) {
     const c=comparison(entry);
     if(!c)return;
     const chart=byId("experiment-chart"), list=byId("chart-values");
@@ -29,7 +29,7 @@
       list.append(term,row);
     }
     chart.hidden=false;
-    chart.focus();
+    if(focus)chart.focus();
   }
   window.EarthObsShared=Object.freeze({comparison,showComparison});
   const input=byId("visual-png"),clear=byId("visual-clear"),status=byId("visual-status");

@@ -1,5 +1,5 @@
 [build]
-  command = "bash scripts/build_web.sh"
+  command = "bash scripts/build_web.sh && (bash scripts/build_guide_model.sh || echo Field Guide will use text search)"
   publish = "web"
 
 [[headers]]

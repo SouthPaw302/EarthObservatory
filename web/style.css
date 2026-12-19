@@ -52,3 +52,8 @@
 .roman-observation img{display:block;max-width:100%;height:auto;margin:auto}
 .roman-observation figcaption{color:#d5e3ed;padding:1rem}
 #scene[data-destination=roman]{height:clamp(220px,30vh,350px)}
+
+#guide-form {align-items:center}
+#guide-question {min-width:0;flex:1 1 18rem;max-width:100%}
+#guide-results:empty {display:none}
+#station-values {padding-inline-start:1.2em}

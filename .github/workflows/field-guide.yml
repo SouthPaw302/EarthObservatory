@@ -1,0 +1,32 @@
+name: Planetary Overwatch evidence guide
+on:
+  pull_request:
+    paths: ['web/guide*','web/index.html','scripts/build_guide*','tests/guide*','netlify/functions/avl-weather.mjs','.github/workflows/field-guide.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  on-device:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/guide-*.test.mjs
+      - run: bash scripts/build_guide_model.sh
+      - name: Prove real browser inference and no outbound questions
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.51.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+          python -m http.server --bind 127.0.0.1 --directory web 8765 >/tmp/guide-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for attempt in {1..15}; do
+            curl --silent --fail http://127.0.0.1:8765/guide-evidence.json >/dev/null && break
+            sleep 1
+          done
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node tests/guide-browser.cjs

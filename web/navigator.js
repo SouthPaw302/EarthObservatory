@@ -20,9 +20,10 @@
     trip.disabled=!ready||trip.options.length<2;
   }
   function renderDest(){
+    $("terrain-trip").hidden=dest!=="terrain";
     $("earth-trip").hidden=dest!=="earth";$("earth-tools").hidden=dest!=="earth";
     $("gaia-trip").hidden=dest!=="gaia";$("roman-trip").hidden=dest!=="roman";$("roman-image").hidden=dest!=="roman";
-    $("scene-title").textContent={earth:"◉ EARTH VIEW",gaia:"✦ NEARBY STARS",roman:"◇ ROMAN SKY DIRECTION"}[dest];
+    $("scene-title").textContent={earth:"◉ EARTH VIEW",terrain:"△ ASHEVILLE TERRAIN",gaia:"✦ NEARBY STARS",roman:"◇ ROMAN SKY DIRECTION"}[dest];
     $("scene").dataset.destination=dest;
     updateButtons();
   }
@@ -45,7 +46,10 @@
     updateButtons();
   });
   listen("navigator-available",value=>{
-    available=value||{};updateButtons();
+    available=value||{};
+    const list=Array.isArray(available.star_ids)?available.star_ids:[];
+    $("gaia-star").replaceChildren(...list.filter(id=>typeof id==="string"&&/^\d{1,22}$/.test(id)).map(id=>new Option("Gaia DR3 "+id,id)));
+    updateButtons();
   });
   listen("navigator-months",months=>{
     trip.replaceChildren(new Option("Choose an available month",""));
@@ -53,7 +57,7 @@
     updateButtons();
   });
   listen("navigator-arrival",result=>{
-    if(!["earth","gaia","roman"].includes(result?.destination))return;
+    if(!["earth","terrain","gaia","roman"].includes(result?.destination))return;
     if(pending&&pending!==result.destination)return;
     clearTimeout(timer);pending=null;
     if(result.status!=="shown"){text("That destination is not available in this build.");updateButtons();return;}
@@ -61,10 +65,15 @@
     if(dest==="earth"){
       text("Back at Earth. Choose a location or an available ocean month.");
       evidence("Earth elevation and reconstructed ocean temperatures are separate NOAA layers. Unknown months are not displayed as measurements.");
+    }else if(dest==="terrain"){
+      text("Descending to a NASA elevation tile near Asheville, North Carolina.");
+      const t=result.tile;
+      evidence(t ? "NASA SRTMGL1.003 · "+t.distinct_source_pixels+" distinct source pixels · "+t.height_range_m.join("–")+" m above the EGM96 geoid. Terrain relief shown at 3×. Colors and camera motion are illustrative, not satellite imagery or historical weather." : "Terrain metadata unavailable.");
     }else if(dest==="gaia"){
       if(!Number.isFinite(result.distance_pc))return;
       text(result.count+" real Gaia stars from the restored catalogue. Drag to orbit or select a different distance estimate.");
       evidence("Gaia DR3 "+result.source_id+" · positions at epoch 2016 (ICRS). Measured parallax "+result.parallax.toFixed(3)+" ± "+result.sigma.toFixed(3)+" mas. Distance estimates use inverse parallax; radial motion and covariance are not inferred.");
+      $("gaia-star").value=result.source_id;
       showSample(result);
     }else{
       text("Pointing to Fornax A · RA "+result.ra.toFixed(4)+"°, Dec "+result.dec.toFixed(4)+"°.");
@@ -86,6 +95,7 @@
     timer=setTimeout(()=>{pending=null;updateButtons();text("The viewer did not confirm that destination.");},3500);
     send("destination",{destination:pending,reduced:motion()});
   });
+  $("gaia-star").addEventListener("change",e=>send("star",{id:e.target.value,reduced:motion()}));
   for(const b of samples)b.addEventListener("click",()=>send("sample",Number(b.dataset.sample)));
   $("place-form").addEventListener("submit",e=>{
     e.preventDefault();const [lat,lon]=places[$("place").value];

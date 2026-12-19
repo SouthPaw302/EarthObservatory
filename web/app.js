@@ -6,7 +6,7 @@
   let ready = false, watchdog;
   let scenarios = [];
   const digest=id=>typeof id==="string"&&/^[0-9a-f]{64}$/.test(id);
-  const report=(id,message)=>{if(digest(id))window.dispatchEvent(new CustomEvent("earthobs:experiment-selection",{detail:{id,message}}));};
+  const report=(id,message,confirmed=false)=>{if(digest(id))window.dispatchEvent(new CustomEvent("earthobs:experiment-selection",{detail:{id,message,confirmed}}));};
   let periods = [], playTimer = null, destination = "earth";
   const studio = (name,detail)=>window.dispatchEvent(new CustomEvent("earthobs:studio-"+name,{detail}));
   const pausePlayback=()=>{if(playTimer){clearInterval(playTimer);playTimer=null;byId("play").textContent="Play";}};
@@ -54,7 +54,7 @@
       if(choice<0)return;
       byId("experiment-preset").value=String(choice);
       byId("scenario-status").textContent="Godot loaded experiment "+m.value.slice(0,12)+" · not a forecast";
-      report(m.value,"Now shown on the globe.");
+      report(m.value,"Now shown on the globe.",true);
     }
     if (m.name === "periods") {
       periods = Array.isArray(m.value) ? m.value.filter(v => /^\d{4}-\d{2}$/.test(v)) : [];
@@ -69,6 +69,10 @@
     if (m.name === "navigator_available") studio("navigator-available",m.value);
     if (m.name === "navigator_arrival" && m.value?.status==="shown") {
       destination=m.value.destination;
+      if(destination==="terrain"){
+        byId("coordinates").textContent="35.595° N, 82.555° W";
+        byId("zoom-level").textContent="Local terrain";
+      }
       controls.forEach(button=>button.disabled=!ready||destination==="roman");
     }
     if (["navigator_arrival","navigator_place","navigator_sample"].includes(m.name)) studio(m.name.replaceAll("_","-"),m.value);
@@ -78,7 +82,7 @@
     }
     if (m.name === "live_experiment_error") studio("error",m.value);
     if (m.name === "period") byId("period").textContent = String(m.value) + " · NOAA ERSST v5";
-    if (m.name === "camera") { const p=m; byId("coordinates").textContent=Number(p.lat).toFixed(1)+"° "+(p.lat>=0?"N":"S")+", "+Math.abs(Number(p.lon)).toFixed(1)+"°"+(p.lon>=0?"E":"W"); byId("zoom-level").textContent=Number(p.distance).toFixed(2)+" Earth radii"; }
+    if (m.name === "camera" && destination !== "terrain") { const p=m; byId("coordinates").textContent=Number(p.lat).toFixed(1)+"° "+(p.lat>=0?"N":"S")+", "+Math.abs(Number(p.lon)).toFixed(1)+"°"+(p.lon>=0?"E":"W"); byId("zoom-level").textContent=Number(p.distance).toFixed(2)+" Earth radii"; }
     if (m.name === "datasets") {
       const option=byId("layer").querySelector("option[value=scenario]");
       if(option) option.disabled = !m.scenario;
@@ -116,7 +120,7 @@
     },900);
   });
   const returnToEarth=()=>{if(destination!=="earth")send("navigator",{destination:"earth",reduced:true});};
-  for(const [event,command] of [["destination","navigator"],["place","navigator_place"],["sample","navigator_sample"]]){
+  for(const [event,command] of [["destination","navigator"],["place","navigator_place"],["sample","navigator_sample"],["star","navigator_star"]]){
     window.addEventListener("earthobs:navigate-"+event,e=>{pausePlayback();send(command,e.detail);});
   }
   window.addEventListener("earthobs:navigate-month",e=>{
