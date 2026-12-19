@@ -11,11 +11,11 @@ evidence=json.loads(pathlib.Path("research/step08-evidence.json").read_text())["
 months=("1980-01","2000-01")+tuple(f"2025-{m:02d}" for m in range(1,13))
 assert months==SST_MONTHS
 parser=argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--month",choices=months,help="Export one independently qualified monthly frame")
+parser.add_argument("--month",choices=months,action="append",help="Export specified independently qualified months; repeat as needed")
 parser.add_argument("--output",type=pathlib.Path,default=pathlib.Path("godot/sst_series.json"))
 args=parser.parse_args()
 if args.month:
-    months=(args.month,)
+    months=tuple(sorted(set(args.month)))
 frames=[]
 for month in months:
     key="ersst_"+month.replace("-","")

@@ -1,5 +1,7 @@
 extends Node3D
 
+const LiveDiffusion = preload("res://live_diffusion.gd")
+
 var camera: Camera3D
 var yaw := 0.0
 var pitch := 0.0
@@ -14,6 +16,8 @@ var scenario_variants: Array = []
 var scenario_ids: Array = []
 var studio_movie := false
 var browser_dispatch: JavaScriptObject
+var live_run_pending := false
+var live_result: Dictionary = {}
 var current_sst_index := 0
 var sst_months: Array = []
 var atmosphere_node: MeshInstance3D
@@ -343,6 +347,66 @@ func _setup_browser_bridge() -> void:
 	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'datasets',terrain:" + str(has_terrain).to_lower() + ",sst:" + str(has_sst).to_lower() + ",scenario:" + str(has_scenario).to_lower() + "}, location.origin);")
 	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'periods',value:" + JSON.stringify(sst_months) + "}, location.origin);")
 
+func _post_experiment(name: String, value: Dictionary) -> void:
+	JavaScriptBridge.eval("window.parent.postMessage(" + JSON.stringify({"source":"earthobservatory-godot","name":name,"value":value}) + ",location.origin);")
+
+func _run_live_experiment(request: Variant) -> void:
+	if not request is Dictionary or live_run_pending:
+		return
+	var key: Variant = request.get("id")
+	var month: Variant = request.get("month")
+	if not key is String or key.length() != 36 or not month is String:
+		return
+	var coefficient: Variant = request.get("coefficient")
+	var steps: Variant = request.get("steps")
+	var source_index := sst_months.find(month)
+	if source_index < 0 or ocean_node == null or not LiveDiffusion.parameters_ok(coefficient, steps):
+		_post_experiment("live_experiment_error", {"id":key,"message":"Choose a bundled NOAA month and valid parameters."})
+		return
+	var frame: Dictionary = sst_series["frames"][source_index]
+	var source_hash: String = frame.get("raw_sha256", "")
+	var state: Dictionary = LiveDiffusion.prepare(frame["values_c"])
+	if source_hash.length() != 64 or state.is_empty() or state["indices"].size() != int(sst_series["valid_cells"]):
+		_post_experiment("live_experiment_error", {"id":key,"message":"This source grid is not ready for computation."})
+		return
+	live_run_pending = true
+	var values: PackedFloat64Array = state["initial"]
+	for iteration in range(int(steps)):
+		values = LiveDiffusion.advance(state, values, float(coefficient))
+		if iteration % 2 == 1:
+			await get_tree().process_frame
+	var metrics: Dictionary = LiveDiffusion.compare(state, values)
+	live_run_pending = false
+	if absf(metrics["sum_delta_c"]) > 0.000001:
+		_post_experiment("live_experiment_error", {"id":key,"message":"The conservation check failed; no result was shown."})
+		return
+	var rows: Array = LiveDiffusion.unpack(state, values)
+	var peak: int = metrics["peak_index"]
+	metrics.erase("peak_index")
+	if peak >= 0:
+		var width: int = state["width"]
+		metrics["peak_location"] = {"lat":sst_series["latitudes"][floori(float(peak) / width)],
+			"lon":sst_series["longitudes"][peak % width]}
+	live_result = {"id":key,"month_index":source_index,"values_c":rows}
+	_show_live_experiment(false)
+	_post_experiment("live_experiment_result", {
+		"id":key,"schema":"earthobs.browser-experiment.v1","solver":LiveDiffusion.VERSION,
+		"classification":"numerical_scenario_not_prediction","execution":"local_godot_wasm",
+		"source":{"name":"NOAA ERSST v5","month":month,"sha256":source_hash,"units":"degC"},
+		"parameters":{"coefficient":float(coefficient),"steps":int(steps)},"diagnostics":metrics,
+		"field_sha256":JSON.stringify(rows, "", true, true).sha256_text()
+	})
+
+func _show_live_experiment(baseline: bool) -> void:
+	if live_result.is_empty():
+		return
+	if baseline:
+		current_sst_index = live_result["month_index"]
+		_set_layer("sst")
+	else:
+		scenario_data = {"result":{"values_c":live_result["values_c"]}}
+		_set_layer("scenario")
+
 func _set_layer(layer_name: String) -> void:
 	if terrain_node != null:
 		terrain_node.visible = layer_name == "terrain"
@@ -383,6 +447,13 @@ func _browser_message(arguments: Array) -> void:
 					scenario_data = scenario_variants[index]
 					_set_layer("scenario")
 					JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'experiment_selected',value:" + JSON.stringify(scenario_ids[index]) + "},location.origin);")
+		"live_experiment":
+			_run_live_experiment(event.get("value"))
+		"live_experiment_view":
+			var view = event.get("value")
+			if view is Dictionary and not live_result.is_empty() and view.get("id") == live_result["id"]:
+				_show_live_experiment(view.get("baseline") == true)
+
 		"camera":
 			match str(event.get("value", "")):
 				"left": yaw -= 0.15
