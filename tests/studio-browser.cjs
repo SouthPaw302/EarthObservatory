@@ -11,7 +11,7 @@ const {chromium} = require("playwright");
     const cards=page.locator("#experiment-library-grid article");
     await page.getByText("3 qualified numerical experiments", {exact:false}).waitFor({timeout:60000});
     assert.equal(await cards.count(),3);
-    await page.getByText("Godot 4 connected",{exact:true}).first().waitFor({timeout:90000});
+    await page.locator("#engine-state").filter({hasText:"Godot 4 connected"}).waitFor({state:"visible",timeout:90000});
     const button=cards.filter({hasText:"Sensitivity 0.12"}).getByRole("button",{name:"Show on globe"});
     const id=await button.getAttribute("data-scenario-id");
     assert.match(id,/^[0-9a-f]{64}$/);
