@@ -44,3 +44,22 @@ cmp /tmp/gaia-check.json godot/navigator/gaia.json
 ```
 The renderer refuses a different sample digest or invalid coordinate/schema rows.
 The original archive and raw observations are not part of any deployment.
+
+## Asheville orbit-to-terrain pilot
+The local camera switches scale from Earth orbit to a 0.01° × 0.01° tile near
+Asheville, North Carolina. It does not fly a continuous physical trajectory
+between the two scales. The tile uses snapshot elevations of the [NASA SRTM
+GL1 v003](https://doi.org/10.5067/MEaSUREs/SRTM/SRTMGL1.003) product via
+[OpenTopography](https://doi.org/10.5069/G9445JDF); NASA's [reuse clarification](https://forum.earthdata.nasa.gov/viewtopic.php?t=6107)
+covers LP DAAC products. The local colors, lighting and 3× vertical relief
+are illustrative. This is not a historical reconstruction. The geometry
+and display metadata are generated from the existing PossiblyEngine SRTM
+artifact; only the derived GLBs and citation metadata are bundled. Rebuild
+using `python -m scripts.build_terrain_tile <verified SRTM archive>`.
+Binary resources use `.glb.bin` to preserve the exact raw GLB bytes in the
+Godot web pack; remove the final `.bin` for import into other tools.
+
+The terrain-flight workflow produces a still, short GodRender workprint, and
+separate ACE-Step score and Qwen narration candidates. The public site does
+not dispatch or autoplay generation. Use the checked-in FLUX prompts only for
+labeled optional illustrations; runner status does not imply media approval.

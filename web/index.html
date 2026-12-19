@@ -7,9 +7,10 @@
 <section id="navigator" class="navigator-deck" aria-labelledby="navigator-title">
   <div class="nav-cap"><span class="eyebrow">VIRTUAL NAVIGATOR</span><button type="button" id="open-science" aria-controls="science-lab">Open Science Lab</button></div>
   <h2 id="navigator-title">Where do you want to go?</h2>
-  <p>Explore Earth, fly into a measured star field, or open a telescope observation.</p>
+  <p>Explore Earth from orbit, descend to a terrain tile, fly into a measured star field, or open a telescope observation.</p>
   <div class="destinations" role="group" aria-label="Choose a destination">
     <button type="button" data-destination="earth" aria-pressed="true">Earth <small>Planet &amp; oceans</small></button>
+    <button type="button" data-destination="terrain" aria-pressed="false" disabled>Asheville terrain <small>Orbit to ground</small></button>
     <button type="button" data-destination="gaia" aria-pressed="false" disabled>Nearby stars <small>Gaia DR3</small></button>
     <button type="button" data-destination="roman" aria-pressed="false" disabled>Fornax A <small>Roman telescope</small></button>
   </div>
@@ -20,7 +21,9 @@
     <div><label for="trip-month">Ocean data month</label><select id="trip-month" disabled><option value="">Choose an available month</option></select></div>
     <p class="hint">Fly anywhere on the globe. Ocean data are shown only for available NOAA months; the terrain is not a historical reconstruction.</p>
   </div>
+  <div id="terrain-trip" class="trip-controls" hidden><p>Drag to orbit the tile, or use the camera buttons. <a href="https://doi.org/10.5067/MEaSUREs/SRTM/SRTMGL1.003">NASA SRTM elevation source</a>.</p></div>
   <div id="gaia-trip" class="trip-controls" hidden>
+    <label for="gaia-star">Select a measured star</label><select id="gaia-star"></select>
     <div role="group" aria-label="Choose a measured parallax alternative">
       <button type="button" data-sample="-1" aria-pressed="false">Farther estimate</button>
       <button type="button" data-sample="0" aria-pressed="true">Catalogue estimate</button>

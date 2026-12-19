@@ -69,6 +69,10 @@
     if (m.name === "navigator_available") studio("navigator-available",m.value);
     if (m.name === "navigator_arrival" && m.value?.status==="shown") {
       destination=m.value.destination;
+      if(destination==="terrain"){
+        byId("coordinates").textContent="35.595° N, 82.555° W";
+        byId("zoom-level").textContent="Local terrain";
+      }
       controls.forEach(button=>button.disabled=!ready||destination==="roman");
     }
     if (["navigator_arrival","navigator_place","navigator_sample"].includes(m.name)) studio(m.name.replaceAll("_","-"),m.value);
@@ -78,7 +82,7 @@
     }
     if (m.name === "live_experiment_error") studio("error",m.value);
     if (m.name === "period") byId("period").textContent = String(m.value) + " · NOAA ERSST v5";
-    if (m.name === "camera") { const p=m; byId("coordinates").textContent=Number(p.lat).toFixed(1)+"° "+(p.lat>=0?"N":"S")+", "+Math.abs(Number(p.lon)).toFixed(1)+"°"+(p.lon>=0?"E":"W"); byId("zoom-level").textContent=Number(p.distance).toFixed(2)+" Earth radii"; }
+    if (m.name === "camera" && destination !== "terrain") { const p=m; byId("coordinates").textContent=Number(p.lat).toFixed(1)+"° "+(p.lat>=0?"N":"S")+", "+Math.abs(Number(p.lon)).toFixed(1)+"°"+(p.lon>=0?"E":"W"); byId("zoom-level").textContent=Number(p.distance).toFixed(2)+" Earth radii"; }
     if (m.name === "datasets") {
       const option=byId("layer").querySelector("option[value=scenario]");
       if(option) option.disabled = !m.scenario;
@@ -116,7 +120,7 @@
     },900);
   });
   const returnToEarth=()=>{if(destination!=="earth")send("navigator",{destination:"earth",reduced:true});};
-  for(const [event,command] of [["destination","navigator"],["place","navigator_place"],["sample","navigator_sample"]]){
+  for(const [event,command] of [["destination","navigator"],["place","navigator_place"],["sample","navigator_sample"],["star","navigator_star"]]){
     window.addEventListener("earthobs:navigate-"+event,e=>{pausePlayback();send(command,e.detail);});
   }
   window.addEventListener("earthobs:navigate-month",e=>{

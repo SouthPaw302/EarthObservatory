@@ -122,3 +122,16 @@ These bounded mathematical diffusion experiments are **not** physically validate
 90. Qualify native and browser destinations plus the existing Godot/NOAA/GodRender flows in one PR; verify the matching Netlify preview before any separate production approval.
 
 First proof is a bounded journey, not arbitrary historical Earth/weather coverage, a full-sky catalogue mirror, a Roman 3D model, or a planet-scale high-resolution terrain streaming system.
+
+## Orbit-to-terrain pilot and model audio — batch 91–100
+
+91. Restore the pinned Asheville SRTM sample from the existing PossiblyEngine archive by SHA-256.
+92. Build bounded glTF terrain at two levels of detail with attributable elevation and clearly illustrative materials.
+93. Stage a globe approach followed by a local Godot descent, with reduced-motion and camera controls.
+94. Keep coordinates/date controls bound to known coverage; the tile is static elevation, not period weather.
+95. Make Gaia records individually selectable, retaining same-source parallax sensitivity.
+96. Keep the Roman observation at its measured angular position; do not invent radial depth.
+97. Produce a moving GodRender proof and still bound to both terrain meshes and the source manifest.
+98. Generate separate musical and narration stems on pinned GodRender CPU profiles; mix a review workprint.
+99. Qualify terrain mesh integrity, desktop/mobile interaction, and regressions. Use only public-source inputs in the qualification workflow; never include private archive files. Do not publish workprints in the deployed site without review.
+100. Deliver one PR and verify the exact preview; review media and approval before production.
