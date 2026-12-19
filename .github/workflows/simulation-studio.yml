@@ -36,6 +36,8 @@ jobs:
           python -m scripts.globe_series --month 2025-01 --month 2025-02
           cp "$RUNNER_TEMP/sweep/variants.json" godot/
           cp "$RUNNER_TEMP/sweep/experiments.json" web/
+          python -m scripts.compare_months --output web/monthly-comparison.json
+          python -m scripts.compare_months --verify web/monthly-comparison.json
       - name: Build real Godot WebAssembly export
         id: export
         env:
@@ -55,6 +57,7 @@ jobs:
             sleep 1
           done
           export NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          node tests/monthly-browser.cjs
           EARTHOBS_TEST_URL=http://127.0.0.1:8765 EARTHOBS_RECIPE_OUT="$RUNNER_TEMP/browser-recipe.json" node tests/studio-browser.cjs
       - uses: actions/checkout@v4
         if: ${{ !cancelled() && steps.science.outcome == 'success' && steps.export.outcome == 'success' }}

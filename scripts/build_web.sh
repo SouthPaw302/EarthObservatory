@@ -23,7 +23,7 @@ fi
 # Only source-backed data can enter the browser scene. A failed provider download
 # leaves the corresponding Godot layer unavailable; it never generates stand-ins.
 if [ "${EARTHOBS_FETCH_SCIENCE:-1}" = "1" ]; then
-  rm -f godot/sst_series.json godot/terrain.json godot/scenario.json godot/scenario_receipt.json godot/variants.json web/experiments.json
+  rm -f godot/sst_series.json godot/terrain.json godot/scenario.json godot/scenario_receipt.json godot/variants.json web/experiments.json web/monthly-comparison.json
   python3 -m pip install --user netCDF4==1.7.2 numpy==2.2.6
   PYTHONPATH=. python3 scripts/globe_series.py || { echo "WARNING: verified SST sequence unavailable; omitted"; rm -f godot/sst_series.json; }
   PYTHONPATH=. python3 scripts/globe_terrain.py || { echo "WARNING: terrain source unavailable; layer omitted"; rm -f godot/terrain.json; }
@@ -40,6 +40,10 @@ if [ "${EARTHOBS_FETCH_SCIENCE:-1}" = "1" ]; then
   else
     rm -f godot/scenario.json godot/scenario_receipt.json
     echo "WARNING: verified scenario unavailable; layer omitted"
+  fi
+  if ! PYTHONPATH=. python3 -m scripts.compare_months --output web/monthly-comparison.json; then
+    rm -f web/monthly-comparison.json
+    echo "WARNING: verified NOAA month comparison unavailable; omitted"
   fi
 fi
 mkdir -p web/simulation

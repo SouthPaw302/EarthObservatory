@@ -7,19 +7,23 @@ from earthobs.simulation import sha,canonical
 from earthobs.experiments import ExperimentLibrary,PARAMETERS,render_manifest
 from earthobs.studio import sweep,difference
 
+def load_qualified(month):
+    key="ersst_"+month.replace("-","")
+    if key not in SOURCES:raise ValueError("Unqualified source month")
+    url,cap,*_=SOURCES[key]
+    registry=json.loads(Path("research/step08-evidence.json").read_text())["sources"]
+    raw=fetch(url,cap)
+    if sha(raw)!=registry[key]["raw_sha256"]:raise ValueError("NOAA source digest mismatch")
+    source=normalize(key,raw)
+    return raw,source
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--month",default="2025-01")
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--workers",type=int,choices=(1,2,3),default=1)
     a=p.parse_args()
-    key="ersst_"+a.month.replace("-","")
-    if key not in SOURCES:raise SystemExit("Unqualified source month")
-    url,cap,*_=SOURCES[key]
-    registry=json.loads(Path("research/step08-evidence.json").read_text())["sources"]
-    raw=fetch(url,cap)
-    if sha(raw)!=registry[key]["raw_sha256"]:raise ValueError("NOAA source digest mismatch")
-    source=normalize(key,raw)
+    raw,source=load_qualified(a.month)
     result,execution=sweep(raw,source,PARAMETERS,a.workers)
     a.output.mkdir(parents=True,exist_ok=True)
     with ExperimentLibrary(a.output/"private-library") as library:

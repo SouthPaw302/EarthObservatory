@@ -10,3 +10,5 @@ artifacts/
 *.nc
 *.zarr/
 *.sqlite*
+
+/web/monthly-comparison.json
