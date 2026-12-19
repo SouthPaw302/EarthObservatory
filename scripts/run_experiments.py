@@ -24,6 +24,7 @@ def main():
         for scenario,receipt,summary in result:
             library.add(scenario,receipt,summary)
         records=library.list()
+        (a.output/"variants.json").write_bytes(canonical({"schema":"earthobs.scenario-variants.v1","variants":[scenario for scenario,receipt,summary in result]}))
         # Stable artifact; no user-supplied paths in manifest.
         (a.output/"experiments.json").write_bytes(canonical(render_manifest(records)))
     print("QUALIFIED EXPERIMENT SWEEP",len(records))

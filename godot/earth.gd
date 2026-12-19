@@ -10,6 +10,7 @@ var coast_node: MeshInstance3D
 var ocean_node: MultiMeshInstance3D
 var sst_series: Dictionary = {}
 var scenario_data: Dictionary = {}
+var scenario_variants: Array = []
 var current_sst_index := 0
 var sst_months: Array = []
 var atmosphere_node: MeshInstance3D
@@ -154,6 +155,15 @@ func _set_sst_frame(index: int) -> void:
 		JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'period',value:'" + str(sst_months[index]) + "'},location.origin);")
 
 func load_scenario() -> String:
+	if FileAccess.file_exists("res://variants.json"):
+		var bundle = JSON.parse_string(FileAccess.get_file_as_string("res://variants.json"))
+		if bundle is Dictionary and bundle.get("schema") == "earthobs.scenario-variants.v1" and bundle.get("variants",[]) is Array:
+			for v in bundle["variants"]:
+				if v is Dictionary and v.get("classification") == "numerical_scenario_not_prediction" and v.get("result",{}).get("valid_cells") == 10988:
+					scenario_variants.append(v)
+			if not scenario_variants.is_empty():
+				scenario_data = scenario_variants[0]
+				return "Source-backed scenario variants: "+str(scenario_variants.size())+" (not a forecast)"
 	if not FileAccess.file_exists("res://scenario.json"):
 		return "Scenario absent — no extrapolated observations"
 	var data = JSON.parse_string(FileAccess.get_file_as_string("res://scenario.json"))
@@ -277,6 +287,11 @@ func _setup_browser_bridge() -> void:
 	JavaScriptBridge.eval("window.addEventListener('message', function(event) { if (event.origin !== location.origin || !event.data || event.data.source !== 'planetary-overwatch') return; window.godotDispatch(JSON.stringify(event.data)); });")
 	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'ready'}, location.origin);")
 	_report_camera()
+	if not scenario_variants.is_empty():
+		var options := []
+		for v in scenario_variants:
+			options.append(v["request"]["parameters"])
+		JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'experiment_options',value:" + JSON.stringify(options) + "},location.origin);")
 	var has_terrain := FileAccess.file_exists("res://terrain.json")
 	var has_sst := FileAccess.file_exists("res://sst_series.json")
 	var has_scenario := not scenario_data.is_empty()
@@ -316,6 +331,12 @@ func _browser_message(arguments: Array) -> void:
 		"period":
 			if event.get("value") is float or event.get("value") is int:
 				_set_sst_frame(int(event["value"]))
+		"experiment":
+			if event.get("value") is float or event.get("value") is int:
+				var index = int(event["value"])
+				if index >= 0 and index < scenario_variants.size():
+					scenario_data = scenario_variants[index]
+					_set_layer("scenario")
 		"camera":
 			match str(event.get("value", "")):
 				"left": yaw -= 0.15
