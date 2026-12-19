@@ -33,6 +33,9 @@ jobs:
               assert (root/name).is_file()
           status=json.loads((root/'status.json').read_text())
           assert status['live_weather'] is False
-          assert 'No live weather feed' in (root/'index.html').read_text()
+          page=(root/'index.html').read_text()
+          assert 'Not connected' in page and 'Planetary Overwatch' in page
+          assert 'simulation/index.html' in page and (root/'app.js').is_file()
+          assert cfg['build'].get('command')=='bash scripts/build_web.sh'
           print('STATIC PUBLISH CONTRACT PASS (no deployment attempted)')
           PY
