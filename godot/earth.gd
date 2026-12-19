@@ -4,6 +4,11 @@ var camera: Camera3D
 var yaw := 0.0
 var pitch := 0.0
 var distance := 3.5
+var grid_node: MeshInstance3D
+var terrain_node: MeshInstance3D
+var coast_node: MeshInstance3D
+var ocean_node: MultiMeshInstance3D
+var atmosphere_node: MeshInstance3D
 
 static func geographic(lat: float, lon: float, radius: float = 1.0) -> Vector3:
 	var a := deg_to_rad(lat)
@@ -40,6 +45,7 @@ func _ready() -> void:
 	var lines := MeshInstance3D.new()
 	lines.mesh = grid
 	add_child(lines)
+	grid_node = lines
 	camera = Camera3D.new()
 	add_child(camera)
 	camera.current = true
@@ -50,6 +56,10 @@ func _ready() -> void:
 	label.text = load_terrain() + "\n" + load_sst() + "\nDrag to orbit • Scroll to zoom"
 	label.position = Vector2(16,16)
 	layer.add_child(label)
+	if OS.has_feature("web"):
+		label.visible = false
+		_setup_browser_bridge()
+	_set_layer("terrain")
 	if "--capture" in OS.get_cmdline_user_args():
 		await get_tree().process_frame
 		await RenderingServer.frame_post_draw
@@ -105,6 +115,7 @@ func load_sst() -> String:
 	var overlay := MultiMeshInstance3D.new()
 	overlay.multimesh = mm
 	add_child(overlay)
+	ocean_node = overlay
 	print("SST rendered instances: ",n)
 	return "NOAA ERSST v5 | "+str(data["month"])+" | reconstruction | °C\nBlue -3°C / red 35°C and above | missing cells omitted"
 
@@ -166,10 +177,12 @@ func load_terrain() -> String:
 	var terrain := MeshInstance3D.new()
 	terrain.mesh = surface.commit()
 	add_child(terrain)
+	terrain_node = terrain
 	coast.surface_end()
 	var outline := MeshInstance3D.new()
 	outline.mesh = coast
 	add_child(outline)
+	coast_node = outline
 	var atmosphere := MeshInstance3D.new()
 	var shell := SphereMesh.new()
 	shell.radius = 1.045
@@ -183,6 +196,53 @@ func load_terrain() -> String:
 	glow.shader = shader
 	atmosphere.material_override = glow
 	add_child(atmosphere)
+	atmosphere_node = atmosphere
 	print("Terrain triangles: ",count," coastline segments: ",segments)
 	return "NOAA ETOPO1 | 2-degree interpolated terrain | 10x relief | derived zero-elevation coastline"
 
+
+# The browser controls send explicit commands, never scientific data values.
+func _setup_browser_bridge() -> void:
+	var browser := JavaScriptBridge.get_interface("window")
+	browser.godotDispatch = JavaScriptBridge.create_callback(_browser_message)
+	JavaScriptBridge.eval("window.addEventListener('message', function(event) { if (event.origin !== location.origin || !event.data || event.data.source !== 'planetary-overwatch') return; window.godotDispatch(JSON.stringify(event.data)); });")
+	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'ready'}, location.origin);")
+	var has_terrain := FileAccess.file_exists("res://terrain.json")
+	var has_sst := FileAccess.file_exists("res://sst.json")
+	JavaScriptBridge.eval("window.parent.postMessage({source:'earthobservatory-godot',name:'datasets',terrain:" + str(has_terrain).to_lower() + ",sst:" + str(has_sst).to_lower() + "}, location.origin);")
+
+func _set_layer(layer_name: String) -> void:
+	if terrain_node != null:
+		terrain_node.visible = layer_name == "terrain"
+	if coast_node != null:
+		coast_node.visible = layer_name == "terrain"
+	if ocean_node != null:
+		ocean_node.visible = layer_name == "sst"
+
+func _browser_message(arguments: Array) -> void:
+	if arguments.is_empty() or not arguments[0] is String:
+		return
+	var event = JSON.parse_string(arguments[0])
+	if not event is Dictionary:
+		return
+	match str(event.get("name", "")):
+		"layer":
+			if event.get("value", "") in ["terrain", "sst", "grid"]:
+				_set_layer(str(event["value"]))
+		"grid":
+			if grid_node != null:
+				grid_node.visible = event.get("value", false) == true
+		"atmosphere":
+			if atmosphere_node != null:
+				atmosphere_node.visible = event.get("value", false) == true
+		"camera":
+			match str(event.get("value", "")):
+				"left": yaw -= 0.15
+				"right": yaw += 0.15
+				"zoom_in": distance = maxf(1.25, distance * 0.88)
+				"zoom_out": distance = minf(12.0, distance * 1.12)
+				"reset":
+					yaw = 0.0
+					pitch = 0.0
+					distance = 3.5
+			update_camera()
