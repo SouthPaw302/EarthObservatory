@@ -51,7 +51,9 @@ const {chromium} = require("playwright");
     await page.getByRole("button",{name:"Clear reference"}).tap();
     await page.locator("#visual-status").filter({hasText:"Visual reference cleared"}).waitFor();
 
-    await page.getByText("Now shown on the globe.",{exact:true}).waitFor();
+    const selectedCard=cards.filter({has:page.locator('[data-scenario-id="'+id+'"]')});
+    assert.equal(await selectedCard.count(),1);
+    await selectedCard.getByRole("status").filter({hasText:/^Now shown on the globe\.$/}).waitFor();
     const downloadPromise=page.waitForEvent("download");
     await cards.filter({hasText:"Sensitivity 0.12"}).getByRole("button",{name:"Download result summary"}).tap();
     const download=await downloadPromise;
