@@ -52,7 +52,7 @@ for name in ("terrain","sst_series","scenario"):
                        "kind":"reconstruction" if name=="sst_series" else ("numerical_scenario_not_prediction" if name=="scenario" else "terrain")}
     else:
         layers["sst" if name=="sst_series" else name]={"available":False,"reason":"Verified source unavailable or not fetched"}
-pathlib.Path("web/layers.json").write_text(json.dumps({"scientific_layers":layers,"simulation_engine":"Godot 4.4.1","live_feed":False},sort_keys=True)+"\\n")
+pathlib.Path("web/layers.json").write_text(json.dumps({"scientific_layers":layers,"simulation_engine":"Godot 4.4.1","live_feed":False},sort_keys=True)+"\n")
 PY
 "$GODOT" --headless --path godot --editor --import --quit
 "$GODOT" --headless --path godot --export-release "Web" "$(pwd)/web/simulation/index.html"
