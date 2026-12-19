@@ -84,3 +84,15 @@ These bounded mathematical diffusion experiments are **not** physically validate
 58. Qualify an authorized live project-scoped worker separately; no owner credential or paid service is required for the browser run.
 59. Check browser interaction, replay, export, and existing playback together.
 60. Verify the exact Netlify build and confirm before promotion to production.
+
+## Shared simulation and rendering capabilities — batch 61–70
+61. Pin evidence for the existing EarthObservatory, GodRender and NeuralMesh capabilities; distinguish code, a prior qualification, and an active connection.
+62. Reuse the verified experiment library and its source/output digests as the record shared by different views. Do not introduce a second scientific source of truth.
+63. Show paired numerical diagnostics in the plain browser without requiring Godot, a model or a network job.
+64. Give the chart and Godot globe the exact same preset result identifier; never substitute a different result when a surface is unavailable.
+65. Let Godot display a bounded local PNG as an optional visual reference, separately from its terrain, SST and numerical layers.
+66. Reuse reviewed GodRender FLUX imagery and ONNX-derived visuals as explicitly illustrative PNG references. Do not treat an imported file as verified FLUX/ONNX output or as scientific evidence. No new model execution is required.
+67. Retain the existing source-bound GodRender motion path and evidence. Keep unreviewed visual assets out of public site builds.
+68. Reuse the existing authenticated NeuralMesh connection for separately authorized, stateless operations. Do not put secrets in Netlify frontend code or dispatch jobs from public controls. Generated explanations remain optional and out of this batch.
+69. Test the browser chart without the engine, the matched preset in Godot, and rejection and clearing of local visual references without changing science state.
+70. Deliver one consolidated PR with exact test evidence. Verify any Netlify preview before a separately approved production promotion.
